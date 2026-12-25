@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema } from '../lib/schema';
+import { whatsappLink } from '../lib/format';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact/' }];
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.address.line1}, ${site.address.line2}, Mumbai`)}`;
+---
+<Base title="Contact Venara Estate" description={`Call ${site.phoneDisplay}, WhatsApp or email ${site.email}. Venara Estate, ${site.address.line1}, ${site.address.line2}, Mumbai.`} schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <div class="wrap contact">
+    <div>
+      <h1>Contact</h1>
+      <p class="lede">Call, message or write to us. For viewings and meetings, please book ahead.</p>
+      <ul class="channels" role="list">
+        <li><a href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="contact_page"><Icon name="phone" /><span><strong>Call</strong>{site.phoneDisplay}</span></a></li>
+        <li><a href={whatsappLink(site.whatsapp, 'Hello Venara Estate, I would like to speak to an advisor.')} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="contact_page"><Icon name="whatsapp" /><span><strong>WhatsApp</strong>{site.phoneDisplay}</span></a></li>
+        <li><a href={`mailto:${site.email}`} data-track="email_click" data-track-location="contact_page"><Icon name="mail" /><span><strong>Email</strong>{site.email}</span></a></li>
+        <li><a href={mapUrl} target="_blank" rel="noopener"><Icon name="pin" /><span><strong>Office</strong>{site.address.line1}, {site.address.line2}, {site.address.city}, {site.address.region}</span></a></li>
+      </ul>
+      <p><strong>Office hours.</strong> {site.hours}</p>
+      <p class="small muted">Owners and developers: you can also use our <a href="/list-your-property/">listing</a> and <a href="/partner-with-us/">partnership</a> forms.</p>
+    </div>
+    <div class="card" id="enquire"><EnquiryForm type="contact" heading="Send an enquiry" /></div>
+  </div>
+</Base>
+<style>
+  .contact { display: grid; gap: var(--space-l); padding-block: var(--space-m) var(--space-xl); align-items: start; }
+  @media (min-width: 1000px) { .contact { grid-template-columns: 1fr 1.3fr; } }
+  .contact h1 { font-size: var(--step-5); }
+  .channels { list-style: none; margin: var(--space-m) 0; padding: 0; border-top: 1px solid var(--line); }
+  .channels a { display: flex; gap: 0.9rem; align-items: center; padding: 0.9rem 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--charcoal); min-height: 44px; }
+  .channels :global(svg) { width: 1.4rem; height: 1.4rem; color: var(--forest); flex: none; }
+  .channels span { display: grid; }
+  .channels strong { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; }
+  .channels a:hover span { color: var(--forest); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+  .card :global(.enquiry__heading) { font-size: var(--step-2); }
+</style>

@@ -1,0 +1,275 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyMedia from '../../components/PropertyMedia.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import site from '../../data/site.json';
+import { render } from 'astro:content';
+import { getPagedProperties, getMarketedProperties, getLocationMap, relatedProperties, artFor, type Property } from '../../lib/properties';
+import { priceLabel, typeLabels, statusLabels, constructionLabels, possessionLabel, sqft, dateLabel, isoDate, whatsappLink } from '../../lib/format';
+import { breadcrumbSchema, absolute } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const props = await getPagedProperties();
+  return props.map((p) => ({ params: { slug: p.id }, props: { property: p } }));
+}
+
+const { property } = Astro.props as { property: Property };
+const d = property.data;
+const { Content } = await render(property);
+const locMap = await getLocationMap();
+const loc = locMap[d.location];
+const locName = loc?.name ?? d.location;
+const marketed = await getMarketedProperties();
+const related = relatedProperties(property, marketed, 3);
+
+const isClosed = d.status === 'sold' || d.status === 'rented';
+const noindex = isClosed || d.demo;
+const url = `/property/${property.id}/`;
+const price = priceLabel(d);
+const titleOptions = [`${d.title}, ${d.micromarket}, ${locName}`, `${d.title}, ${locName}`, d.title];
+const title = d.seoTitle ?? titleOptions.find((t) => t.length <= 70) ?? d.title.slice(0, 70);
+const description = d.seoDescription ?? `${typeLabels[d.type]}${d.bedrooms ? `, ${d.bedrooms} BHK` : ''} in ${d.micromarket}, ${locName}. ${price}. ${constructionLabels[d.construction]}. Ref. ${d.refId}.`;
+const waText = `Hello Venara Estate, I'm interested in ${d.title} (Ref. ${d.refId}). ${absolute(url)}`;
+
+const facts: { label: string; value: string }[] = [
+  { label: 'Type', value: `${typeLabels[d.type]}${d.bedrooms ? `, ${d.bedrooms} BHK` : ''}` },
+  ...(d.carpetArea ? [{ label: 'Carpet area', value: sqft(d.carpetArea) }] : []),
+  ...(d.usableArea ? [{ label: 'Usable area', value: sqft(d.usableArea) }] : []),
+  ...(d.builtUpArea ? [{ label: 'Built-up area', value: sqft(d.builtUpArea) }] : []),
+  ...(d.plotArea ? [{ label: 'Plot area', value: sqft(d.plotArea) }] : []),
+  ...(d.bathrooms ? [{ label: 'Bathrooms', value: String(d.bathrooms) }] : []),
+  { label: 'Status', value: constructionLabels[d.construction] },
+  ...(d.possession && d.construction !== 'ready' ? [{ label: 'Possession', value: possessionLabel(d.possession) }] : []),
+  ...(d.ocStatus ? [{ label: 'Occupation certificate', value: d.ocStatus }] : []),
+  ...(d.project ? [{ label: 'Project', value: d.project }] : []),
+  ...(d.developer ? [{ label: 'Developer', value: d.developer }] : []),
+  { label: 'Transaction', value: d.transaction === 'rent' ? 'For rent' : 'For sale' },
+];
+
+const residenceType = d.type === 'apartment' || d.type === 'penthouse' ? 'Apartment' : d.type === 'plot' || d.type === 'land' ? 'Place' : d.type === 'commercial' ? 'Place' : 'SingleFamilyResidence';
+const floor = d.carpetArea ?? d.usableArea ?? d.builtUpArea;
+const listingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name: d.title,
+  url: absolute(url),
+  description,
+  datePosted: isoDate(d.listedDate),
+  dateModified: isoDate(d.lastUpdated),
+  identifier: d.refId,
+  ...(d.images[0] ? { image: d.images.map((i) => absolute(i.src)) } : {}),
+  about: {
+    '@type': residenceType,
+    name: d.title,
+    address: { '@type': 'PostalAddress', addressLocality: `${d.micromarket}, ${locName}`, addressRegion: 'Maharashtra', addressCountry: 'IN' },
+    ...(d.bedrooms && residenceType !== 'Place' ? { numberOfBedrooms: d.bedrooms } : {}),
+    ...(d.bathrooms && residenceType !== 'Place' ? { numberOfBathroomsTotal: d.bathrooms } : {}),
+    ...(floor && residenceType !== 'Place' ? { floorSize: { '@type': 'QuantitativeValue', value: floor, unitCode: 'FTK' } } : {}),
+  },
+  ...(d.price && !d.priceOnRequest && !isClosed
+    ? { offers: { '@type': 'Offer', price: d.price, priceCurrency: 'INR', availability: d.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability', businessFunction: d.transaction === 'rent' ? 'http://purl.org/goodrelations/v1#LeaseOut' : 'http://purl.org/goodrelations/v1#Sell' } }
+    : {}),
+};
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Properties', href: '/properties/' },
+  { name: locName, href: `/locations/${d.location}/` },
+  { name: d.title, href: url },
+];
+const gallery = d.images.slice(1, 9);
+---
+<Base title={title} description={description} noindex={noindex} schema={noindex ? [breadcrumbSchema(crumbs)] : [breadcrumbSchema(crumbs), listingSchema]} whatsappText={waText} propertyRef={d.refId} ogImage={d.images[0]?.src}>
+  <Breadcrumbs items={crumbs} />
+
+  {d.demo && <div class="wrap"><p class="notice notice--demo"><strong>Demonstration listing.</strong> This page shows how a listing will look. It is not a real property and is not for sale or rent.</p></div>}
+  {isClosed && <div class="wrap"><p class="notice"><strong>This property has been {d.status === 'sold' ? 'sold' : 'rented'}.</strong> It is no longer available. Similar properties are listed below, or <a href="/advisory-consultation/">tell us what you are looking for</a>.</p></div>}
+
+  <article class="prop">
+    <header class="wrap prop__head">
+      <div class="prop__titles">
+        <p class="prop__place"><Icon name="pin" /> {d.addressLine ?? `${d.micromarket}, ${locName}`}</p>
+        <h1>{d.title}</h1>
+        <div class="prop__chips">
+          <span class={`chip chip--status-${d.status}`}>{statusLabels[d.status]}</span>
+          <span class="chip">Ref. {d.refId}</span>
+          {d.demo && <span class="chip chip--demo">Demo listing</span>}
+        </div>
+      </div>
+      <div class="prop__price">
+        <p class="prop__price-value">{price}</p>
+        {d.priceBasis && <p class="prop__price-basis">{d.priceBasis}</p>}
+      </div>
+    </header>
+
+    <div class="wrap prop__media">
+      <div class="prop__hero"><PropertyMedia image={d.images[0]} art={artFor(d.type, loc)} eager sizes="(min-width: 1100px) 66vw, 100vw" label="Photography of this property is being prepared" /></div>
+      {gallery.length > 0 && (
+        <ul class="prop__thumbs" role="list">
+          {gallery.map((img) => <li><a href={img.src} target="_blank" rel="noopener"><Img src={img.src} alt={img.alt} widths={[320, 640]} sizes="(min-width: 1100px) 16vw, 45vw" width={640} height={427} /></a></li>)}
+        </ul>
+      )}
+    </div>
+
+    <div class="wrap prop__layout">
+      <div class="prop__main">
+        <section class="plate" aria-labelledby="facts-h">
+          <div class="plate__head">
+            <h2 id="facts-h">Key facts</h2>
+            <p class="plate__verify">
+              {d.dataVerified && d.verifiedOn
+                ? <><Icon name="check" /> Verified by Venara on {dateLabel(d.verifiedOn)}</>
+                : <>Details as provided by the {d.categories.includes('new-project') ? 'developer' : 'owner'}. Venara is re-verifying them.</>}
+            </p>
+          </div>
+          <dl class="plate__grid">
+            {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+          <div class="plate__rera">
+            {d.reraNumber
+              ? <p><strong>MahaRERA registration:</strong> {d.reraNumber}. Verify at <a href="https://maharera.maharashtra.gov.in/" target="_blank" rel="noopener">maharera.maharashtra.gov.in</a>.</p>
+              : <p><strong>RERA:</strong> {d.reraNote ?? 'Registration status is being confirmed. Ask us for details before making any commitment.'}</p>}
+            {d.reraQr && <img src={d.reraQr} alt={`MahaRERA QR code for ${d.project ?? d.title}`} width="96" height="96" loading="lazy" />}
+          </div>
+        </section>
+
+        <section class="prop__section" aria-labelledby="about-h">
+          <h2 id="about-h">About this property</h2>
+          <div class="prose"><Content /></div>
+        </section>
+
+        {d.features.length > 0 && (
+          <section class="prop__section" aria-labelledby="features-h">
+            <h2 id="features-h">Features</h2>
+            <ul class="ticks" role="list">{d.features.map((f) => <li><Icon name="check" /> {f}</li>)}</ul>
+          </section>
+        )}
+
+        {d.amenities.length > 0 && (
+          <section class="prop__section" aria-labelledby="amenities-h">
+            <h2 id="amenities-h">Amenities</h2>
+            <ul class="tags" role="list">{d.amenities.map((a) => <li>{a}</li>)}</ul>
+          </section>
+        )}
+
+        {d.floorPlans.length > 0 && (
+          <section class="prop__section" aria-labelledby="plans-h">
+            <h2 id="plans-h">Floor plans</h2>
+            <ul class="plans" role="list">{d.floorPlans.map((fp) => <li><figure><Img src={fp.src} alt={fp.alt} widths={[640, 1200]} sizes="(min-width: 1100px) 33vw, 100vw" width={1200} height={900} />{fp.caption && <figcaption>{fp.caption}</figcaption>}</figure></li>)}</ul>
+          </section>
+        )}
+
+        {(d.brochure || d.videoUrl) && (
+          <section class="prop__section btn-row">
+            {d.brochure && <a class="btn btn--ghost" href={d.brochure} data-track="brochure_download" download><Icon name="download" /> Download brochure</a>}
+            {d.videoUrl && <a class="btn btn--ghost" href={d.videoUrl} target="_blank" rel="noopener" data-track="video_click"><Icon name="play" /> Watch the walkthrough</a>}
+          </section>
+        )}
+
+        <section class="prop__section" aria-labelledby="location-h">
+          <h2 id="location-h">Location</h2>
+          <p>{d.micromarket}, {locName}. <a href={`/locations/${d.location}/`}>Read our {locName} market guide</a>.</p>
+          {d.nearby.length > 0 && (
+            <>
+              <table class="nearby">
+                <caption class="visually-hidden">Distances to nearby places</caption>
+                <tbody>{d.nearby.map((n) => <tr><th scope="row">{n.place}</th><td>{n.distance}</td></tr>)}</tbody>
+              </table>
+              <p class="small muted">Distances as stated by the {d.categories.includes('new-project') ? 'developer' : 'owner'}, approximate.</p>
+            </>
+          )}
+          <p><a class="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.mapQuery ?? `${d.micromarket}, ${locName}, Maharashtra`)}`} target="_blank" rel="noopener">View the area on Google Maps</a></p>
+        </section>
+
+        <p class="prop__updated small muted">Last updated {dateLabel(d.lastUpdated)}. Listed {dateLabel(d.listedDate)}. Availability and prices can change; please confirm with us before making a decision. See our <a href="/disclaimer/">listing disclaimer</a>.</p>
+      </div>
+
+      <aside class="prop__aside" id="enquire" aria-label="Enquire about this property">
+        <div class="aside-card">
+          {isClosed ? (
+            <EnquiryForm type="advisory" heading="Looking for something similar?" compact />
+          ) : (
+            <>
+              <div class="aside-card__quick">
+                <a class="btn" href={whatsappLink(site.whatsapp, waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="property_aside" data-property-ref={d.refId}><Icon name="whatsapp" /> WhatsApp about this property</a>
+                <a class="btn btn--ghost" href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="property_aside" data-property-ref={d.refId}><Icon name="phone" /> {site.phoneDisplay}</a>
+              </div>
+              <EnquiryForm type="property" propertyRef={d.refId} propertyTitle={d.title} heading="Request details or a visit" compact />
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section section--beige" aria-labelledby="related-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="related-h">Similar properties</h2><p><a class="text-link" href="/properties/">All properties</a></p></div>
+        <ul class="related" role="list">{related.map((p) => <li><PropertyCard property={p} location={locMap[p.data.location]} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .notice--demo { border-color: var(--danger); background: #fbeeea; margin-top: var(--space-s); }
+  .prop__head { display: grid; gap: var(--space-s); padding-block: var(--space-m); align-items: end; }
+  @media (min-width: 900px) { .prop__head { grid-template-columns: 1fr auto; } }
+  .prop__place { display: flex; gap: 0.4rem; align-items: center; color: var(--ink-soft); font-size: var(--step--1); margin-bottom: 0.4rem; }
+  .prop__place :global(svg) { width: 1rem; height: 1rem; flex: none; }
+  .prop h1 { font-size: var(--step-4); max-width: 22ch; margin-bottom: 0.4em; }
+  .prop__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .prop__price { text-align: left; }
+  @media (min-width: 900px) { .prop__price { text-align: right; } }
+  .prop__price-value { font-family: var(--font-display); font-weight: 600; font-size: var(--step-3); color: var(--gold-deep); margin: 0; line-height: 1.1; }
+  .prop__price-basis { font-size: 0.82rem; color: var(--ink-soft); margin: 0.3rem 0 0; max-width: 34ch; margin-left: auto; }
+  @media (max-width: 899px) { .prop__price-basis { margin-left: 0; } }
+
+  .prop__media { display: grid; gap: var(--space-xs); }
+  .prop__hero { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--forest); max-height: 70vh; width: 100%; }
+  .prop__thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-xs); }
+  .prop__thumbs img { aspect-ratio: 3/2; object-fit: cover; border-radius: var(--radius); width: 100%; }
+
+  .prop__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-l); padding-block: var(--space-l) var(--space-xl); align-items: start; }
+  @media (min-width: 1100px) { .prop__layout { grid-template-columns: minmax(0, 1fr) 24rem; } }
+  @media (min-width: 1800px) { .prop__layout { grid-template-columns: minmax(0, 1fr) 27rem; } }
+  .prop__section { margin-top: var(--space-l); }
+  .prop__section h2 { font-size: var(--step-3); }
+
+  /* The verified facts plate: the signature element of every listing */
+  .plate { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--champagne); border-radius: var(--radius); padding: var(--space-m); }
+  .plate__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; align-items: baseline; margin-bottom: var(--space-s); }
+  .plate__head h2 { font-size: var(--step-2); margin: 0; }
+  .plate__verify { margin: 0; font-size: 0.85rem; color: var(--ink-soft); display: inline-flex; gap: 0.35rem; align-items: center; max-width: 42ch; }
+  .plate__verify :global(svg) { width: 1rem; height: 1rem; color: var(--ok); }
+  .plate__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0; margin: 0; }
+  .plate__grid > div { padding: 0.75rem 0; border-top: 1px solid var(--line); padding-right: 1rem; }
+  .plate__grid dt { font-size: 0.8rem; color: var(--ink-soft); }
+  .plate__grid dd { margin: 0.15rem 0 0; font-weight: 600; color: var(--charcoal); }
+  .plate__rera { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--space-s); margin-top: 0.25rem; font-size: 0.88rem; }
+  .plate__rera p { margin: 0; }
+
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .ticks li { display: flex; gap: 0.5rem; align-items: flex-start; }
+  .ticks :global(svg) { width: 1.1rem; height: 1.1rem; color: var(--champagne); flex: none; margin-top: 0.25rem; }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tags li { border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.9rem; background: #fff; }
+  .plans { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-s); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .plans figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-top: 0.3rem; }
+  .nearby { border-collapse: collapse; width: 100%; max-width: 36rem; margin-bottom: 0.5rem; }
+  .nearby th, .nearby td { text-align: left; padding: 0.55rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+  .nearby td { text-align: right; font-weight: 600; padding-left: 1rem; min-width: 5.5rem; }
+  .prop__updated { margin-top: var(--space-l); padding-top: var(--space-s); border-top: 1px solid var(--line); }
+
+  .prop__aside { position: relative; }
+  @media (min-width: 1100px) { .aside-card { position: sticky; top: calc(var(--header-h) + 1rem); } }
+  .aside-card { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--champagne); border-radius: var(--radius); padding: var(--space-m); display: grid; gap: var(--space-m); }
+  .aside-card__quick { display: grid; gap: 0.5rem; }
+  .aside-card :global(.enquiry__heading) { font-size: var(--step-2); }
+
+  .related { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+</style>

@@ -1,0 +1,22 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import site from '../data/site.json';
+---
+<LegalPage title="Listing and information disclaimer" description="How property information on the Venara Estate website is prepared, verified and kept up to date, and its limits." path="/disclaimer/" updated={new Date('2026-10-26')}>
+  <h2>How listings are prepared</h2>
+  <p>We publish a property only when its owner or developer has authorised us to represent it. Information comes from the owner or developer, their documents, and our own checks.</p>
+  <h2>Verification status</h2>
+  <p>Each listing's key facts panel shows either the date on which Venara verified its details, or a note that the details are as provided by the owner or developer and are being re-verified. Treat unverified details with particular care.</p>
+  <h2>Areas</h2>
+  <p>Areas are labelled as carpet area, built-up area, usable area or plot area. Carpet area follows the definition in the Real Estate (Regulation and Development) Act, 2016. Other area figures are as stated by the owner or developer, and methods of calculation can differ.</p>
+  <h2>Prices</h2>
+  <p>Prices are as stated by the owner or developer on the date shown. Unless a listing says otherwise, they exclude stamp duty, registration charges, taxes, society charges, parking, maintenance deposits and brokerage.</p>
+  <h2>RERA</h2>
+  <p>Where a project is registered with MahaRERA, its registration number is shown on the listing so that you can check the project on the MahaRERA website. Where a property is not registered, for example a resale home or an independent villa, the listing explains this. {site.reraAgentNumber ? `Venara Estate's MahaRERA agent registration number is ${site.reraAgentNumber}.` : ''}</p>
+  <h2>Availability</h2>
+  <p>Properties can be sold, rented or withdrawn at short notice. We update listings as soon as we are told, and mark sold or rented properties clearly. Always confirm availability with us.</p>
+  <h2>Illustrations and photographs</h2>
+  <p>Where photography of a property is not yet available, we show a line illustration of the area instead. Illustrations do not depict the property. Photographs, floor plans and brochures may be indicative.</p>
+  <h2>Corrections</h2>
+  <p>If you believe any information on this site is inaccurate, please write to <a href={`mailto:${site.email}`}>{site.email}</a> with the property reference. We review and correct reported errors promptly.</p>
+</LegalPage>

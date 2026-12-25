@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { breadcrumbSchema, articleSchema } from '../../lib/schema';
+import { dateLabel } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const a = (await getCollection('articles')).filter((x) => !x.data.draft);
+  return a.map((x) => ({ params: { slug: x.id }, props: { article: x } }));
+}
+const { article } = Astro.props as { article: CollectionEntry<'articles'> };
+const { Content, headings } = await render(article);
+const all = await getCollection('articles');
+const related = article.data.related.map((id) => all.find((a) => a.id === id)).filter((a): a is CollectionEntry<'articles'> => !!a && !a.data.draft);
+const url = `/insights/${article.id}/`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Journal', href: '/insights/' }, { name: article.data.title, href: url }];
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={article.data.title} description={article.data.description} ogType="article"
+  schema={[breadcrumbSchema(crumbs), articleSchema({ title: article.data.title, description: article.data.description, url, published: article.data.published, updated: article.data.updated, author: article.data.author })]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap--narrow art">
+    <header>
+      <p class="art__meta">{article.data.category}</p>
+      <h1>{article.data.title}</h1>
+      <p class="lede">{article.data.description}</p>
+      <p class="small muted">By {article.data.author}. Published <time datetime={article.data.published.toISOString()}>{dateLabel(article.data.published)}</time>{article.data.updated.getTime() !== article.data.published.getTime() && <>, updated <time datetime={article.data.updated.toISOString()}>{dateLabel(article.data.updated)}</time></>}.</p>
+    </header>
+    {toc.length > 2 && (
+      <nav class="toc" aria-label="In this article">
+        <p class="small"><strong>In this article</strong></p>
+        <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    )}
+    <div class="prose"><Content /></div>
+    {related.length > 0 && (
+      <aside class="related-reading">
+        <h2>Related reading</h2>
+        <ul>{related.map((r) => <li><a href={`/insights/${r.id}/`}>{r.data.title}</a></li>)}</ul>
+      </aside>
+    )}
+  </article>
+  <section class="section section--beige" id="enquire">
+    <div class="wrap--narrow">
+      <EnquiryForm type="advisory" heading="Have a question about your purchase?" intro="An advisor can talk it through with you. There is no obligation." />
+    </div>
+  </section>
+</Base>
+<style>
+  .art { padding-block: var(--space-m) var(--space-xl); }
+  .art h1 { font-size: var(--step-4); }
+  .art__meta { font-family: var(--font-caps); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.82rem; color: var(--gold-deep); font-weight: 600; font-size: var(--step--1); }
+  .toc { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: var(--space-s) 0; margin: var(--space-m) 0; }
+  .toc ul { margin: 0; padding-left: 1.1em; }
+  .related-reading { margin-top: var(--space-l); border-top: 2px solid var(--forest); padding-top: var(--space-s); }
+  .related-reading h2 { font-size: var(--step-2); }
+</style>

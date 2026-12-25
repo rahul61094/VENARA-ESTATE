@@ -1,0 +1,28 @@
+{
+  "name": "Venara Estate",
+  "tagline": "Curating Legacies",
+  "descriptor": "Private Real Estate Advisory",
+  "description": "Venara Estate is a private real estate advisory in Mumbai for luxury homes, second homes, villas and plots across Mumbai, Lonavala, Karjat and Alibaug.",
+  "phoneDisplay": "+91 98203 45994",
+  "phoneE164": "+919820345994",
+  "whatsapp": "919820345994",
+  "email": "info@venaraestate.com",
+  "address": {
+    "line1": "Unity House",
+    "line2": "Charni Road",
+    "city": "Mumbai",
+    "region": "Maharashtra",
+    "postalCode": "",
+    "country": "IN"
+  },
+  "hours": "Monday to Saturday, 10 am to 7 pm. Sundays by appointment.",
+  "reraAgentNumber": "",
+  "grievanceEmail": "info@venaraestate.com",
+  "social": {
+    "instagram": "",
+    "linkedin": "",
+    "youtube": "",
+    "facebook": ""
+  },
+  "googleBusinessProfileUrl": ""
+}

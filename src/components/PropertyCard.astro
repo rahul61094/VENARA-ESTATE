@@ -1,0 +1,48 @@
+---
+import PropertyMedia from './PropertyMedia.astro';
+import { priceLabel, typeLabels, statusLabels, constructionLabels, primaryArea } from '../lib/format';
+import { artFor, type Property, type LocationInfo } from '../lib/properties';
+interface Props { property: Property; location?: LocationInfo; eager?: boolean; headingLevel?: 'h2' | 'h3' }
+const { property, location, eager = false, headingLevel = 'h3' } = Astro.props;
+const d = property.data;
+const area = primaryArea(d);
+const H = headingLevel;
+const href = `/property/${property.id}/`;
+---
+<article class="pcard">
+  <div class="pcard__media">
+    <PropertyMedia image={d.images[0]} art={artFor(d.type, location)} eager={eager} />
+    <div class="pcard__chips">
+      {d.demo && <span class="chip chip--demo">Demo listing</span>}
+      {d.status !== 'available' && <span class={`chip chip--status-${d.status}`}>{statusLabels[d.status]}</span>}
+    </div>
+  </div>
+  <div class="pcard__body">
+    <p class="pcard__place">{d.micromarket}, {location?.name ?? d.location}</p>
+    <H class="pcard__title"><a href={href}>{d.title}</a></H>
+    <p class="pcard__price">{priceLabel(d)}</p>
+    <ul class="pcard__facts">
+      <li>{typeLabels[d.type]}{d.bedrooms ? `, ${d.bedrooms} BHK` : ''}</li>
+      {area && <li>{area.value} <span class="muted">{area.label.toLowerCase()}</span></li>}
+      <li>{constructionLabels[d.construction]}</li>
+    </ul>
+    <p class="pcard__ref">Ref. {d.refId}</p>
+  </div>
+</article>
+
+<style>
+  .pcard { position: relative; display: grid; grid-template-rows: auto 1fr; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; height: 100%; }
+  .pcard:hover { border-color: var(--champagne); box-shadow: inset 0 3px 0 var(--champagne); }
+  .pcard__media { position: relative; aspect-ratio: 3 / 2; background: var(--forest); }
+  .pcard__chips { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .pcard__body { padding: var(--space-s) var(--space-s) var(--space-m); display: flex; flex-direction: column; }
+  .pcard__place { font-size: var(--step--1); color: var(--ink-soft); margin: 0 0 0.3rem; }
+  .pcard__title { font-size: calc(var(--step-1) * 1.1); font-weight: 600; margin: 0 0 0.4rem; line-height: 1.2; }
+  .pcard__title a { color: var(--forest-deep); text-decoration: none; }
+  .pcard__title a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .pcard__title a:focus-visible { outline: none; }
+  .pcard:has(a:focus-visible) { outline: 2px solid var(--champagne); outline-offset: 2px; }
+  .pcard__price { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--step-1) * 1.15); color: var(--gold-deep); margin: 0 0 0.6rem; }
+  .pcard__facts { list-style: none; margin: 0; padding: 0.6rem 0 0; border-top: 1px solid var(--champagne-soft); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: var(--step--1); }
+  .pcard__ref { margin: auto 0 0; padding-top: 0.7rem; font-size: 0.76rem; color: var(--ink-soft); }
+</style>

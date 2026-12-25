@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Developer partnerships', href: '/partner-with-us/' }];
+---
+<Base title="Developer and channel partnerships" description="A sales and marketing partner for developers of premium residential, villa and plotted projects in Mumbai, Lonavala, Karjat and Alibaug." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <div class="wrap journey">
+    <div>
+      <h1>Partner with us</h1>
+      <p class="lede">For developers of premium residential, villa and plotted projects looking for a focused sales and marketing partner.</p>
+      <h2>What a partnership includes</h2>
+      <ul class="next">
+        <li>Project presentation on this site with verified specifications and your MahaRERA registration number and QR code.</li>
+        <li>Presentation to qualified buyers, with site-visit management and follow-up.</li>
+        <li>Marketing that follows MahaRERA advertising requirements.</li>
+        <li>Regular reporting on enquiries, site visits and bookings.</li>
+      </ul>
+      <h2>What we look for</h2>
+      <p>Projects that suit our clients, with clear titles and approvals, and developers who share our approach to accurate information. We work with a limited number of projects at a time so that each receives proper attention.</p>
+    </div>
+    <div class="card" id="enquire"><EnquiryForm type="developer" heading="Tell us about your project" /></div>
+  </div>
+</Base>
+<style>
+  .journey { display: grid; gap: var(--space-l); padding-block: var(--space-m) var(--space-xl); align-items: start; }
+  @media (min-width: 1000px) { .journey { grid-template-columns: 1fr 1.4fr; } }
+  .journey h1 { font-size: var(--step-5); }
+  .journey h2 { font-size: var(--step-2); margin-top: var(--space-m); }
+  .next { padding-left: 1.2em; } .next li { margin-bottom: 0.6em; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+  .card :global(.enquiry__heading) { font-size: var(--step-2); }
+</style>

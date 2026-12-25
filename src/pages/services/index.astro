@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { breadcrumbSchema } from '../../lib/schema';
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }];
+---
+<Base title="Real estate advisory services" description="Luxury residential, second-home, villa, plot and land advisory, acquisition support, owner representation and developer partnerships from Venara Estate." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap page-head">
+    <h1>Advisory services</h1>
+    <p class="lede">What we do, what each service includes, and just as clearly, what it does not.</p>
+  </header>
+  <section class="wrap section">
+    <ul class="svc-list" role="list">
+      {services.map((s) => (
+        <li>
+          <h2><a href={`/services/${s.id}/`}>{s.data.title}</a></h2>
+          <p>{s.data.summary}</p>
+          <p class="small muted">For: {s.data.audience}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .svc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 var(--space-l); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+  .svc-list li { border-top: 1px solid var(--line); padding: var(--space-m) 0; }
+  .svc-list h2 { font-size: var(--step-2); }
+  .svc-list h2 a { color: var(--forest-deep); text-decoration: none; }
+  .svc-list h2 a:hover { text-decoration: underline; text-decoration-color: var(--champagne); text-decoration-thickness: 1px; }
+</style>

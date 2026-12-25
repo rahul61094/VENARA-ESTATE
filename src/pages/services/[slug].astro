@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { breadcrumbSchema, absolute } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const s = await getCollection('services');
+  return s.map((x) => ({ params: { slug: x.id }, props: { svc: x } }));
+}
+const { svc } = Astro.props as { svc: CollectionEntry<'services'> };
+const { Content } = await render(svc);
+const others = (await getCollection('services')).filter((s) => s.id !== svc.id).sort((a, b) => a.data.order - b.data.order);
+const url = `/services/${svc.id}/`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: svc.data.title, href: url }];
+const serviceSchema = {
+  '@context': 'https://schema.org', '@type': 'Service', name: svc.data.title, description: svc.data.summary,
+  provider: { '@id': absolute('/#organization') }, areaServed: 'Maharashtra, India', url: absolute(url),
+};
+const formType = svc.data.cta === 'list' ? 'owner' : svc.data.cta === 'partner' ? 'developer' : 'advisory';
+---
+<Base title={svc.data.seoTitle} description={svc.data.seoDescription} schema={[breadcrumbSchema(crumbs), serviceSchema]}>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap page-head">
+    <h1>{svc.data.title}</h1>
+    <p class="lede">{svc.data.summary}</p>
+  </header>
+  <div class="wrap svc">
+    <div>
+      <div class="prose"><Content /></div>
+      <h2 class="svc-h">Who it is for</h2>
+      <p>{svc.data.audience}</p>
+      <h2 class="svc-h">What is included</h2>
+      <ul class="ticks" role="list">{svc.data.includes.map((i) => <li><Icon name="check" /> {i}</li>)}</ul>
+      {svc.data.excludes.length > 0 && (
+        <>
+          <h2 class="svc-h">What it does not include</h2>
+          <ul class="plain">{svc.data.excludes.map((i) => <li>{i}</li>)}</ul>
+        </>
+      )}
+      <h2 class="svc-h">Getting started</h2>
+      <p>Send the short form on this page or message us on WhatsApp. An advisor will call to understand your situation, then confirm in writing how we will work together.</p>
+    </div>
+    <aside id="enquire" class="card"><EnquiryForm type={formType} heading="Start a conversation" compact /></aside>
+  </div>
+  <section class="section section--beige">
+    <div class="wrap">
+      <h2 class="svc-h">Other services</h2>
+      <ul class="others" role="list">{others.map((o) => <li><a href={`/services/${o.id}/`}>{o.data.title}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .svc { display: grid; gap: var(--space-l); padding-block: var(--space-l) var(--space-xl); align-items: start; }
+  @media (min-width: 1100px) { .svc { grid-template-columns: minmax(0, 1fr) 24rem; } .svc .card { position: sticky; top: calc(var(--header-h) + 1rem); } }
+  .svc-h { font-size: var(--step-2); margin-top: var(--space-l); }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .ticks li { display: flex; gap: 0.6rem; align-items: flex-start; max-width: 64ch; }
+  .ticks :global(svg) { width: 1.1rem; height: 1.1rem; color: var(--champagne); flex: none; margin-top: 0.3rem; }
+  .plain { padding-left: 1.1em; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+  .card :global(.enquiry__heading) { font-size: var(--step-2); }
+  .others { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+</style>

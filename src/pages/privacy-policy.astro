@@ -1,0 +1,53 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import site from '../data/site.json';
+---
+<LegalPage title="Privacy policy" description="How Venara Estate collects, uses, stores and protects personal data shared through this website, and how to exercise your rights." path="/privacy-policy/" updated={new Date('2026-10-26')}>
+  <p>This policy explains how Venara Estate ("we", "us") handles personal data collected through www.venaraestate.com. We aim to collect only what we need to respond to you, and to be clear about what happens to it.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Venara Estate, {site.address.line1}, {site.address.line2}, {site.address.city}, {site.address.region}, India, is responsible for personal data collected through this website. Contact: <a href={`mailto:${site.grievanceEmail}`}>{site.grievanceEmail}</a>.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Information you give us in a form:</strong> your name, mobile number, email address, and the details of your enquiry, such as budget range, timeline, the property you asked about, or details of a property you want to list.</li>
+    <li><strong>How you reached the site:</strong> the page you submitted the form from, the page you first landed on, the referring website, and campaign tags in the link you used (for example utm_source or a Google or Meta click identifier).</li>
+    <li><strong>Technical information for security:</strong> a one-way hashed form of your IP address, used only to limit repeated or automated submissions, and your browser's user-agent string.</li>
+    <li><strong>Analytics, only if you allow it:</strong> if you choose "Allow analytics" in the cookie notice, Google Tag Manager and Google Analytics measure how the site is used. See the <a href="/cookie-policy/">cookie policy</a>.</li>
+  </ul>
+  <p>If you contact us by WhatsApp, phone or email, we receive the information you share in that conversation.</p>
+
+  <h2>Why we use it</h2>
+  <ul>
+    <li>To respond to your enquiry and provide the advisory services you ask about. You give consent for this when you submit a form.</li>
+    <li>To understand which pages and campaigns bring genuine enquiries, so we can improve the site and our marketing.</li>
+    <li>To keep the website secure and prevent spam.</li>
+    <li>To meet legal and regulatory obligations that apply to us.</li>
+  </ul>
+
+  <h2>Who we share it with</h2>
+  <p>We do not sell personal data. We do not share your details with developers, property owners or other agents without asking you first.</p>
+  <p>We use service providers to run this website and handle enquiries. They process data on our instructions:</p>
+  <ul>
+    <li>Website hosting and form storage (Netlify).</li>
+    <li>Email delivery for enquiry notifications, if configured.</li>
+    <li>Our customer relationship management system, if configured.</li>
+    <li>Google, for analytics, only if you allow analytics cookies.</li>
+  </ul>
+  <p>Some of these providers may store or process data outside India. Where this happens, we rely on their contractual and security commitments.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We keep enquiry records for up to 24 months after our last contact with you, unless you become a client, in which case we keep records as long as needed for the engagement and any legal obligations. You can ask us to delete your data sooner.</p>
+
+  <h2>Your rights</h2>
+  <p>Subject to the Digital Personal Data Protection Act, 2023 and its rules, you can ask us to tell you what personal data we hold about you, correct or update it, erase it, or withdraw your consent. Withdrawing consent does not affect processing that already took place. To make a request, email <a href={`mailto:${site.grievanceEmail}`}>{site.grievanceEmail}</a>. We will respond within the time required by law.</p>
+
+  <h2>Grievances</h2>
+  <p>If you have a concern about how we handle your data, contact us at <a href={`mailto:${site.grievanceEmail}`}>{site.grievanceEmail}</a>. If we do not resolve it, you may be able to complain to the Data Protection Board of India.</p>
+
+  <h2>Security</h2>
+  <p>Enquiries are sent over an encrypted connection, stored with access restricted to authorised staff, and protected against automated abuse. No system is completely secure, and we will notify you and the authorities of a breach where the law requires.</p>
+
+  <h2>Changes</h2>
+  <p>We will update this page if our practices change, and revise the date at the top.</p>
+</LegalPage>

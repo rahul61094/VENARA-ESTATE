@@ -1,0 +1,90 @@
+# Netlify configuration for www.venaraestate.com
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PUBLIC_IMAGE_CDN = "netlify"
+  PUBLIC_SITE_URL = "https://www.venaraestate.com"
+
+# Deploy previews and branch deploys must never be indexed.
+[context.deploy-preview.environment]
+  PUBLIC_SITE_URL = "https://www.venaraestate.com"
+[context.branch-deploy.environment]
+  PUBLIC_SITE_URL = "https://www.venaraestate.com"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# ---- Security headers -------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+
+# The CMS needs GitHub and the Decap script from unpkg.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://api.netlify.com https://unpkg.com; frame-src 'self' https://api.netlify.com https://github.com; frame-ancestors 'self'; base-uri 'self'"
+
+[[headers]]
+  for = "/presentation/"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/uploads/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# ---- Redirects from the previous website ------------------------------
+# The old site filtered properties with ?location=Name. Send those to the
+# matching new location guide (permanent), or the full listing.
+[[redirects]]
+  from = "/properties"
+  to = "/locations/lonavala/"
+  status = 301
+  force = true
+  query = {location = "Lonavala"}
+[[redirects]]
+  from = "/properties"
+  to = "/locations/alibaug/"
+  status = 301
+  force = true
+  query = {location = "Alibaug"}
+[[redirects]]
+  from = "/properties"
+  to = "/properties/"
+  status = 301
+  force = true
+  query = {location = "Mumbai"}
+[[redirects]]
+  from = "/properties"
+  to = "/properties/"
+  status = 301
+  force = true
+  query = {location = "Dubai"}
+[[redirects]]
+  from = "/about"
+  to = "/about/"
+  status = 301
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy-policy/"
+  status = 301

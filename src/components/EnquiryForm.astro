@@ -1,0 +1,270 @@
+---
+import site from '../data/site.json';
+import { whatsappLink } from '../lib/format';
+
+type FormType = 'property' | 'advisory' | 'owner' | 'developer' | 'contact';
+interface Props {
+  type: FormType;
+  propertyRef?: string;
+  propertyTitle?: string;
+  heading?: string;
+  intro?: string;
+  submitLabel?: string;
+  compact?: boolean;
+}
+const { type, propertyRef = '', propertyTitle = '', heading, intro, submitLabel, compact = false } = Astro.props;
+const uid = `f-${type}-${Math.random().toString(36).slice(2, 7)}`;
+const id = (n: string) => `${uid}-${n}`;
+const label = submitLabel ?? {
+  property: 'Request details',
+  advisory: 'Request a consultation',
+  owner: 'Submit property for review',
+  developer: 'Request a partnership call',
+  contact: 'Send enquiry',
+}[type];
+const waText = propertyRef
+  ? `Hello Venara Estate, I'm interested in ${propertyTitle} (Ref. ${propertyRef}).`
+  : 'Hello Venara Estate, I would like to speak to an advisor.';
+const budgets = ['Up to ₹2 Cr', '₹2–5 Cr', '₹5–10 Cr', '₹10–20 Cr', 'Above ₹20 Cr', 'Not decided yet'];
+const timelines = ['Within 3 months', '3–6 months', '6–12 months', 'Just researching'];
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '/api/enquiry';
+---
+<form class:list={['enquiry', { 'enquiry--compact': compact }]} data-enquiry-form data-form-type={type} action={endpoint} method="post" novalidate>
+  {heading && <h2 class="enquiry__heading">{heading}</h2>}
+  {intro && <p class="enquiry__intro">{intro}</p>}
+
+  <input type="hidden" name="formType" value={type} />
+  <input type="hidden" name="propertyRef" value={propertyRef} />
+  <input type="hidden" name="propertyTitle" value={propertyTitle} />
+  <input type="hidden" name="sourcePage" value={Astro.url.pathname} />
+  <input type="hidden" name="attribution" value="" />
+  <input type="hidden" name="startedAt" value="" />
+  <div class="hp" aria-hidden="true">
+    <label for={id('website')}>Leave this field empty</label>
+    <input id={id('website')} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="enquiry__grid">
+    <div class="field">
+      <label for={id('name')}>Full name</label>
+      <input class="input" id={id('name')} name="name" autocomplete="name" required minlength="2" maxlength="80" />
+      <p class="field-error" id={id('name-err')} aria-live="polite"></p>
+    </div>
+
+    <div class="field">
+      <label for={id('phone')}>Mobile number</label>
+      <div class="phone">
+        <select class="select" name="countryCode" aria-label="Country code" autocomplete="tel-country-code">
+          <option value="+91" selected>+91 India</option>
+          <option value="+971">+971 UAE</option>
+          <option value="+966">+966 Saudi Arabia</option>
+          <option value="+974">+974 Qatar</option>
+          <option value="+965">+965 Kuwait</option>
+          <option value="+968">+968 Oman</option>
+          <option value="+973">+973 Bahrain</option>
+          <option value="+44">+44 United Kingdom</option>
+          <option value="+1">+1 USA / Canada</option>
+          <option value="+65">+65 Singapore</option>
+          <option value="+61">+61 Australia</option>
+          <option value="other">Other</option>
+        </select>
+        <input class="input" id={id('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required pattern="[0-9 ()+-]{6,20}" maxlength="20" />
+      </div>
+      <p class="field-error" aria-live="polite"></p>
+    </div>
+
+    <div class="field">
+      <label for={id('email')}>Email {type === 'property' || type === 'advisory' ? <span class="muted">(optional)</span> : null}</label>
+      <input class="input" id={id('email')} name="email" type="email" autocomplete="email" maxlength="120" required={type !== 'property' && type !== 'advisory'} />
+      <p class="field-error" aria-live="polite"></p>
+    </div>
+
+    {(type === 'property' || type === 'advisory') && (
+      <div class="field">
+        <label for={id('budget')}>Budget</label>
+        <select class="select" id={id('budget')} name="budget" required>
+          <option value="">Select a range</option>
+          {budgets.map((b) => <option>{b}</option>)}
+        </select>
+        <p class="field-error" aria-live="polite"></p>
+      </div>
+    )}
+
+    {(type === 'property' || type === 'advisory') && (
+      <div class="field">
+        <label for={id('timeline')}>When are you looking to buy?</label>
+        <select class="select" id={id('timeline')} name="timeline" required>
+          <option value="">Select a timeline</option>
+          {timelines.map((t) => <option>{t}</option>)}
+        </select>
+        <p class="field-error" aria-live="polite"></p>
+      </div>
+    )}
+
+    {type === 'advisory' && (
+      <>
+        <div class="field">
+          <label for={id('interest')}>What are you looking for?</label>
+          <select class="select" id={id('interest')} name="interest" required>
+            <option value="">Select one</option>
+            <option>Luxury apartment in Mumbai</option>
+            <option>Villa or second home</option>
+            <option>Plot or land</option>
+            <option>Investment-oriented property</option>
+            <option>Not sure yet, I'd like advice</option>
+          </select>
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('purpose')}>Purpose</label>
+          <select class="select" id={id('purpose')} name="purpose">
+            <option value="">Select one</option>
+            <option>Own use</option>
+            <option>Investment</option>
+            <option>Both</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for={id('locations')}>Preferred locations <span class="muted">(optional)</span></label>
+          <input class="input" id={id('locations')} name="locations" maxlength="160" placeholder="For example, Worli, Lonavala" />
+        </div>
+      </>
+    )}
+
+    {type === 'owner' && (
+      <>
+        <div class="field">
+          <label for={id('role')}>You are the</label>
+          <select class="select" id={id('role')} name="role" required>
+            <option value="">Select one</option>
+            <option>Owner</option>
+            <option>Joint owner</option>
+            <option>Authorised representative</option>
+          </select>
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('ptype')}>Property type</label>
+          <select class="select" id={id('ptype')} name="propertyType" required>
+            <option value="">Select one</option>
+            <option>Apartment</option><option>Penthouse</option><option>Villa or bungalow</option><option>Plot or land</option><option>Commercial</option>
+          </select>
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('ploc')}>Location and locality</label>
+          <input class="input" id={id('ploc')} name="propertyLocation" required maxlength="160" placeholder="For example, Tungarli, Lonavala" />
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('psize')}>Size <span class="muted">(optional)</span></label>
+          <input class="input" id={id('psize')} name="propertySize" maxlength="80" placeholder="For example, 4 BHK, 2,800 sq ft carpet" />
+        </div>
+        <div class="field">
+          <label for={id('pprice')}>Expected price <span class="muted">(optional)</span></label>
+          <input class="input" id={id('pprice')} name="expectedPrice" maxlength="60" placeholder="For example, ₹6 Cr" />
+        </div>
+        <div class="field">
+          <label for={id('ptrans')}>You want to</label>
+          <select class="select" id={id('ptrans')} name="transaction">
+            <option>Sell</option><option>Lease or rent out</option><option>Explore options</option>
+          </select>
+        </div>
+      </>
+    )}
+
+    {type === 'developer' && (
+      <>
+        <div class="field">
+          <label for={id('company')}>Company</label>
+          <input class="input" id={id('company')} name="company" required maxlength="120" autocomplete="organization" />
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('project')}>Project name and location</label>
+          <input class="input" id={id('project')} name="project" required maxlength="160" />
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('stage')}>Project stage</label>
+          <select class="select" id={id('stage')} name="stage" required>
+            <option value="">Select one</option>
+            <option>Pre-launch</option><option>Under construction</option><option>Ready, OC received</option><option>Plotted development</option>
+          </select>
+          <p class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for={id('rera')}>MahaRERA project number <span class="muted">(if registered)</span></label>
+          <input class="input" id={id('rera')} name="reraNumber" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for={id('units')}>Inventory for this mandate <span class="muted">(optional)</span></label>
+          <input class="input" id={id('units')} name="inventory" maxlength="80" placeholder="For example, 16 villas, 4 BHK" />
+        </div>
+      </>
+    )}
+
+    {type === 'contact' && (
+      <div class="field">
+        <label for={id('topic')}>Enquiry about</label>
+        <select class="select" id={id('topic')} name="topic" required>
+          <option value="">Select one</option>
+          <option>Buying a property</option>
+          <option>Second home or villa</option>
+          <option>Plots or land</option>
+          <option>Listing my property</option>
+          <option>Developer partnership</option>
+          <option>Something else</option>
+        </select>
+        <p class="field-error" aria-live="polite"></p>
+      </div>
+    )}
+
+    <div class="field field--full">
+      <label for={id('message')}>Message <span class="muted">(optional)</span></label>
+      <textarea class="textarea" id={id('message')} name="message" maxlength="2000" rows={compact ? 3 : 4}>{propertyRef ? `I'm interested in ${propertyTitle} (Ref. ${propertyRef}).` : ''}</textarea>
+    </div>
+
+    <div class="field field--full">
+      <label class="check"><input type="checkbox" name="preferWhatsapp" value="yes" checked /> Contact me on WhatsApp where possible</label>
+    </div>
+
+    <div class="field field--full">
+      <label class="check">
+        <input type="checkbox" name="consent" value="yes" required />
+        <span>I agree that Venara Estate may use these details to respond to this enquiry, as described in the <a href="/privacy-policy/" target="_blank">privacy policy</a>. Venara Estate will not share them with developers or other parties without asking me first.</span>
+      </label>
+      <p class="field-error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="enquiry__actions">
+    <button class="btn" type="submit">{label}</button>
+    <a class="btn btn--ghost" href={whatsappLink(site.whatsapp, waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location={`form_${type}`} data-property-ref={propertyRef}>WhatsApp instead</a>
+  </div>
+
+  <div class="enquiry__status" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+
+<script>
+  import { initEnquiryForms } from '../lib/client/forms';
+  initEnquiryForms();
+</script>
+
+<style>
+  .enquiry { display: grid; gap: var(--space-m); }
+  .enquiry__heading { font-size: var(--step-3); margin: 0; }
+  .enquiry__intro { margin: -0.6rem 0 0; color: var(--ink-soft); }
+  .enquiry__grid { display: grid; gap: var(--space-s) var(--space-m); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .enquiry:not(.enquiry--compact) .enquiry__grid { grid-template-columns: 1fr 1fr; } }
+  .field--full { grid-column: 1 / -1; }
+  .phone { display: grid; grid-template-columns: minmax(6.5rem, 38%) 1fr; gap: 0.4rem; }
+  .enquiry__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .enquiry__status:empty { display: none; }
+  .enquiry__status { padding: var(--space-s) var(--space-m); border-radius: var(--radius); font-size: var(--step--1); }
+  .enquiry__status.is-ok { background: #e7efe9; border: 1px solid var(--ok); color: var(--ok); }
+  .enquiry__status.is-error { background: #f8e9e6; border: 1px solid var(--danger); color: var(--danger); }
+  .enquiry__status p { margin: 0 0 0.3rem; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .enquiry[data-busy] button[type='submit'] { opacity: 0.6; pointer-events: none; }
+</style>

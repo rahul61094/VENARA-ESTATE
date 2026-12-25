@@ -1,0 +1,250 @@
+---
+import Base from '../../layouts/Base.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { getMarketedProperties, getLocationMap, toSearchRecord } from '../../lib/properties';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const props = await getMarketedProperties();
+const locMap = await getLocationMap();
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const records = props.map((p) => toSearchRecord(p, locMap[p.data.location]?.name ?? p.data.location));
+const micromarkets = [...new Set(records.map((r) => `${r.location}|${r.micromarket}`))].map((s) => { const [loc, name] = s.split('|'); return { loc, name }; }).sort((a, b) => a.name.localeCompare(b.name));
+const amenityCounts = new Map<string, number>();
+records.forEach((r) => r.amenities.forEach((a) => amenityCounts.set(a, (amenityCounts.get(a) || 0) + 1)));
+const amenities = [...amenityCounts.entries()].filter(([a]) => a.length < 32).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([a]) => a);
+const years = [...new Set(records.map((r) => r.possession?.slice(0, 4)).filter(Boolean))].sort();
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Properties', href: '/properties/' }];
+const budgetSteps = [10000000, 20000000, 50000000, 100000000, 200000000, 500000000];
+const crLabel = (v: number) => `₹${v / 1e7} Cr`;
+---
+<Base
+  title="Luxury properties, villas and plots for sale"
+  description="Search curated luxury apartments, villas, second homes and plots in Mumbai, Lonavala, Karjat and Alibaug, with verified areas and price basis."
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap list-head">
+    <h1>Properties</h1>
+    <p class="lede">Every listing states its area basis, what the price includes, and whether its details have been verified.</p>
+  </header>
+
+  <div class="wrap listing">
+    <button class="btn btn--ghost filter-open" type="button" aria-controls="filters" aria-expanded="false"><Icon name="filter" /> Filters <span class="filter-open__n" data-active-count></span></button>
+
+    <aside id="filters" class="filters" aria-label="Filter properties">
+      <div class="filters__head">
+        <h2>Filter</h2>
+        <button class="filters__close" type="button" aria-label="Close filters"><Icon name="close" /></button>
+      </div>
+      <form class="filters__form" data-filters>
+        <fieldset class="field seg">
+          <legend>Looking to</legend>
+          <label><input type="radio" name="tx" value="buy" checked /> Buy</label>
+          <label><input type="radio" name="tx" value="rent" /> Rent</label>
+          <label><input type="radio" name="tx" value="" /> Either</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-location">Location</label>
+          <select class="select" id="f-location" name="location">
+            <option value="">All locations</option>
+            {locations.map((l) => <option value={l.id}>{l.data.name}</option>)}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-micro">Micro-market</label>
+          <select class="select" id="f-micro" name="micro">
+            <option value="">All micro-markets</option>
+            {micromarkets.map((m) => <option value={m.name} data-loc={m.loc}>{m.name}</option>)}
+          </select>
+        </div>
+
+        <fieldset class="field checks">
+          <legend>Property type</legend>
+          {[['apartment', 'Apartment'], ['penthouse', 'Penthouse'], ['villa', 'Villa'], ['bungalow', 'Bungalow'], ['plot', 'Plot'], ['land', 'Land'], ['farmhouse', 'Farmhouse'], ['commercial', 'Commercial']].map(([v, l]) => (
+            <label class="check"><input type="checkbox" name="type" value={v} /> {l}</label>
+          ))}
+        </fieldset>
+
+        <div class="field pair">
+          <div>
+            <label for="f-min">Min budget</label>
+            <select class="select" id="f-min" name="min">
+              <option value="">No min</option>
+              {budgetSteps.map((v) => <option value={v}>{crLabel(v)}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="f-max">Max budget</label>
+            <select class="select" id="f-max" name="max">
+              <option value="">No max</option>
+              {budgetSteps.map((v) => <option value={v}>{crLabel(v)}</option>)}
+            </select>
+          </div>
+        </div>
+        <p class="hint small muted">Budget filters apply to sale prices. Listings with price on request always show.</p>
+
+        <div class="field">
+          <label for="f-bhk">Bedrooms</label>
+          <select class="select" id="f-bhk" name="bhk">
+            <option value="">Any</option>
+            <option value="2">2+ BHK</option><option value="3">3+ BHK</option><option value="4">4+ BHK</option><option value="5">5+ BHK</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-area">Minimum home size (sq ft)</label>
+          <select class="select" id="f-area" name="area">
+            <option value="">Any size</option>
+            <option value="1000">1,000 sq ft</option><option value="1500">1,500 sq ft</option><option value="2000">2,000 sq ft</option><option value="3000">3,000 sq ft</option><option value="5000">5,000 sq ft</option>
+          </select>
+          <p class="hint">Uses carpet area where known, otherwise usable or built-up area as labelled on the listing. Plots use plot area.</p>
+        </div>
+
+        <fieldset class="field checks">
+          <legend>Construction status</legend>
+          <label class="check"><input type="checkbox" name="status" value="ready" /> Ready to move</label>
+          <label class="check"><input type="checkbox" name="status" value="under-construction" /> Under construction</label>
+          <label class="check"><input type="checkbox" name="status" value="upcoming" /> Upcoming launch</label>
+        </fieldset>
+
+        {years.length > 0 && (
+          <div class="field">
+            <label for="f-by">Possession by</label>
+            <select class="select" id="f-by" name="by">
+              <option value="">Any time</option>
+              {years.map((y) => <option value={y}>End of {y}</option>)}
+            </select>
+          </div>
+        )}
+
+        {amenities.length > 0 && (
+          <fieldset class="field checks">
+            <legend>Features</legend>
+            {amenities.map((a) => <label class="check"><input type="checkbox" name="am" value={a} /> {a}</label>)}
+          </fieldset>
+        )}
+
+        <label class="check"><input type="checkbox" name="offer" value="hide" /> Hide properties under offer</label>
+
+        <div class="filters__actions">
+          <button type="reset" class="btn btn--ghost" data-clear>Clear all</button>
+          <button type="button" class="btn filters__done" data-done>Show <span data-count-inline>{records.length}</span> properties</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="results" aria-labelledby="results-h">
+      <div class="results__bar">
+        <h2 id="results-h" class="results__count" aria-live="polite" data-count-label>{records.length} {records.length === 1 ? 'property' : 'properties'}</h2>
+        <div class="results__tools">
+          <label class="visually-hidden" for="f-sort">Sort by</label>
+          <select class="select results__sort" id="f-sort" name="sort" form="" data-sort>
+            <option value="newest">Newest first</option>
+            <option value="price-asc">Price, low to high</option>
+            <option value="price-desc">Price, high to low</option>
+            <option value="area-desc">Largest first</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Layout">
+            <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><Icon name="grid" /></button>
+            <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><Icon name="list" /></button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="results__grid" role="list" data-results>
+        {props.map((p) => <li data-slug={p.id}><PropertyCard property={p} location={locMap[p.data.location]} /></li>)}
+      </ul>
+
+      <div class="results__empty" data-empty hidden>
+        <h3>No properties match these filters</h3>
+        <p>Try removing a filter, or tell us what you are looking for. Many of the homes we represent are presented privately.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn--ghost" data-clear-empty>Clear filters</button>
+          <a class="btn" href="/advisory-consultation/">Request a private shortlist</a>
+        </div>
+      </div>
+
+      <div class="results__more">
+        <button type="button" class="btn btn--ghost" data-more hidden>Show more properties</button>
+      </div>
+
+      <aside class="results__cta">
+        <p><strong>Not seeing the right home?</strong> Some owners prefer not to advertise. <a href="/advisory-consultation/">Share your brief</a> and we will send a private shortlist.</p>
+      </aside>
+    </section>
+  </div>
+
+  <script type="application/json" id="search-data" set:html={JSON.stringify(records)} />
+  <script>
+    import { initPropertySearch } from '../../lib/client/search';
+    initPropertySearch();
+  </script>
+</Base>
+
+<style>
+  .list-head { padding-block: var(--space-m) var(--space-m); }
+  .list-head h1 { font-size: var(--step-5); margin-bottom: 0.2em; }
+  .listing { display: grid; gap: var(--space-l); grid-template-columns: 1fr; padding-bottom: var(--space-xl); align-items: start; }
+  @media (min-width: 1024px) { .listing { grid-template-columns: 17rem 1fr; } }
+  @media (min-width: 1800px) { .listing { grid-template-columns: 19rem 1fr; } }
+
+  .filter-open { justify-self: start; }
+  .filter-open__n:not(:empty) { background: var(--forest); color: var(--ivory); border-radius: 999px; padding: 0 0.5em; font-size: 0.78rem; }
+  @media (min-width: 1024px) { .filter-open { display: none; } }
+
+  .filters { background: var(--ivory); }
+  .filters__head { display: flex; justify-content: space-between; align-items: center; }
+  .filters__head h2 { font-size: var(--step-2); margin: 0; }
+  .filters__close { display: none; background: none; border: 0; min-width: 44px; min-height: 44px; cursor: pointer; color: var(--forest-deep); }
+  .filters__form { display: grid; gap: var(--space-s); margin-top: var(--space-s); }
+  .filters fieldset { border: 0; padding: 0; margin: 0; }
+  .filters legend { margin-bottom: 0.4rem; }
+  .checks { display: grid; gap: 0.35rem; }
+  .checks .check { color: var(--charcoal); font-size: 0.92rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .pair > div { display: grid; gap: 0.35rem; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .seg legend { width: 100%; }
+  .seg label { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.55rem 0.4rem; font-size: 0.9rem; font-weight: 500; cursor: pointer; background: #fff; min-height: 44px; display: grid; place-items: center; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--champagne); outline-offset: 2px; }
+  .filters__actions { display: flex; gap: 0.5rem; position: sticky; bottom: 0; background: var(--ivory); padding-block: var(--space-s); border-top: 1px solid var(--line); }
+  .filters__actions .btn { flex: 1; }
+  @media (min-width: 1024px) {
+    .filters { position: sticky; top: calc(var(--header-h) + 1rem); max-height: calc(100vh - var(--header-h) - 2rem); overflow-y: auto; padding-right: 0.5rem; }
+    .filters__done { display: none; }
+  }
+  @media (max-width: 1023px) {
+    .filters { position: fixed; inset: 0; z-index: 70; padding: var(--space-m) var(--gutter) 0; overflow-y: auto; transform: translateX(100%); transition: transform .25s ease; visibility: hidden; }
+    .filters.is-open { transform: none; visibility: visible; }
+    .filters__close { display: inline-grid; place-items: center; }
+  }
+
+  .results__bar { display: flex; flex-wrap: wrap; gap: var(--space-s); justify-content: space-between; align-items: center; margin-bottom: var(--space-m); }
+  .results__count { font-family: var(--font-text); font-size: var(--step-0); font-weight: 600; margin: 0; color: var(--charcoal); }
+  .results__tools { display: flex; gap: 0.5rem; align-items: center; }
+  .results__sort { min-height: 2.75rem; width: auto; }
+  .view-toggle { display: flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .view-toggle button { background: #fff; border: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; cursor: pointer; color: var(--ink-soft); }
+  .view-toggle button + button { border-left: 1px solid var(--line); }
+  .view-toggle button[aria-pressed='true'] { background: var(--forest); color: var(--ivory); }
+  .view-toggle :global(svg) { width: 1.1rem; height: 1.1rem; }
+
+  .results__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .results__grid[data-view='list'] { grid-template-columns: 1fr; }
+  .results__grid[data-view='list'] :global(.pcard) { grid-template-rows: none; grid-template-columns: minmax(10rem, 34%) 1fr; }
+  .results__grid[data-view='list'] :global(.pcard__media) { aspect-ratio: auto; min-height: 100%; }
+  @media (max-width: 599px) { .results__grid[data-view='list'] :global(.pcard) { grid-template-columns: 1fr; } .results__grid[data-view='list'] :global(.pcard__media) { aspect-ratio: 3/2; } }
+  .results__grid li[hidden] { display: none; }
+
+  .results__empty { padding: var(--space-l); background: var(--beige); border-radius: var(--radius); }
+  .results__empty h3 { font-size: var(--step-2); }
+  .results__more { display: flex; justify-content: center; margin-top: var(--space-l); }
+  .results__cta { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--line); }
+</style>

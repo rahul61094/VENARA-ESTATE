@@ -1,0 +1,90 @@
+---
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+import { whatsappLink } from '../lib/format';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-lockup">
+          <picture><source srcset="/brand/monogram-120.webp" type="image/webp" /><img src="/brand/monogram-120.png" alt="" width="146" height="120" loading="lazy" /></picture>
+          <div>
+            <p class="footer-wordmark">Venara Estate</p>
+            <p class="footer-desc">{site.descriptor}</p>
+          </div>
+        </div>
+        <p class="footer-tagline">{site.tagline}</p>
+        <p class="footer-blurb">A private real estate advisory in Mumbai for homes, second homes, villas and plots, chosen with care and represented with discretion.</p>
+      </div>
+      <nav class="footer-col" aria-label="Properties">
+        <h2>Properties</h2>
+        <ul>
+          <li><a href="/properties/">All properties</a></li>
+          <li><a href="/properties/?type=villa">Villas and bungalows</a></li>
+          <li><a href="/properties/?type=apartment">Apartments</a></li>
+          <li><a href="/properties/?type=plot">Plots and land</a></li>
+          <li><a href="/locations/">Locations</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Company">
+        <h2>Work with us</h2>
+        <ul>
+          <li><a href="/services/">Advisory services</a></li>
+          <li><a href="/list-your-property/">List your property</a></li>
+          <li><a href="/partner-with-us/">Developer partnerships</a></li>
+          <li><a href="/about/">About Venara</a></li>
+          <li><a href="/insights/">Journal</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Contact</h2>
+        <ul class="footer-contact">
+          <li><a href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="footer"><Icon name="phone" /> {site.phoneDisplay}</a></li>
+          <li><a href={whatsappLink(site.whatsapp, 'Hello Venara Estate, I would like to speak to an advisor.')} data-track="whatsapp_click" data-track-location="footer" rel="noopener" target="_blank"><Icon name="whatsapp" /> WhatsApp</a></li>
+          <li><a href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a></li>
+          <li><span><Icon name="pin" /> {site.address.line1}, {site.address.line2}, {site.address.city}</span></li>
+        </ul>
+        <p class="footer-hours">{site.hours}</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© {year} Venara Estate. All rights reserved.{site.reraAgentNumber && <> MahaRERA agent registration no. {site.reraAgentNumber}.</>}</p>
+      <ul class="footer-legal">
+        <li><a href="/privacy-policy/">Privacy policy</a></li>
+        <li><a href="/terms/">Terms of use</a></li>
+        <li><a href="/disclaimer/">Listing disclaimer</a></li>
+        <li><a href="/cookie-policy/">Cookies</a></li>
+        {import.meta.env.PUBLIC_GTM_ID && <li><button type="button" class="linklike" data-consent-open>Cookie settings</button></li>}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 3px solid var(--champagne); background: var(--forest-deep); color: var(--beige); padding-block: var(--space-xl) var(--space-m); padding-bottom: calc(var(--space-m) + 4.5rem); font-size: var(--step--1); }
+  @media (min-width: 900px) { .site-footer { padding-bottom: var(--space-m); } }
+  .site-footer a, .site-footer .linklike { color: var(--beige); text-decoration: none; }
+  .site-footer a:hover, .site-footer .linklike:hover { color: var(--champagne-soft); text-decoration: underline; }
+  .footer-top { display: grid; gap: var(--space-l); grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .footer-top { grid-template-columns: 1.4fr 1fr 1fr 1.3fr; } }
+  .footer-lockup { display: flex; align-items: center; gap: 0.9rem; }
+  .footer-lockup picture { display: flex; flex: none; }
+  .footer-lockup img { height: 3.6rem; width: auto; }
+  .footer-lockup > div { border-left: 1px solid rgba(226, 204, 151, 0.4); padding-left: 0.9rem; }
+  .footer-wordmark { font-family: var(--font-caps); font-weight: 500; font-size: var(--step-1); letter-spacing: 0.14em; white-space: nowrap; text-transform: uppercase; color: var(--champagne); margin: 0; line-height: 1.15; }
+  .footer-desc { font-family: var(--font-display); font-weight: 500; color: #cfc6b4; margin: 0.2rem 0 0; font-size: var(--step--1); }
+  .footer-tagline { font-family: var(--font-display); font-style: italic; color: var(--champagne-soft); font-size: var(--step-1); margin: var(--space-s) 0 0.4rem; }
+  .footer-blurb { max-width: 36ch; color: #cfc6b4; }
+  .footer-col h2 { font-family: var(--font-caps); font-size: var(--step--1); font-weight: 500; color: var(--champagne); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.9rem; }
+  .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .footer-contact a, .footer-contact span { display: inline-flex; gap: 0.55rem; align-items: center; min-height: 32px; }
+  .footer-contact :global(svg) { width: 1.05rem; height: 1.05rem; flex: none; color: var(--champagne-soft); }
+  .footer-hours { margin-top: 0.8rem; color: #cfc6b4; }
+  .footer-bottom { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid rgba(227, 212, 176, 0.25); display: flex; flex-wrap: wrap; gap: var(--space-s); justify-content: space-between; color: #cfc6b4; }
+  .footer-bottom p { margin: 0; max-width: none; }
+  .footer-legal { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0; padding: 0; }
+  .linklike { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+</style>

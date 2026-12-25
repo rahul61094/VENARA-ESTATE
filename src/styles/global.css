@@ -1,0 +1,205 @@
+/* Venara Estate design system
+   Palette: forest green (primary), champagne gold (fine accents only),
+   warm beige, ivory, charcoal. One display face, one text face. */
+
+:root {
+  --forest: #1f3b2f;
+  --forest-deep: #142a20;
+  --forest-soft: #2e5443;
+  --champagne: #bb954c;      /* sampled from the Venara Estate logo */
+  --champagne-soft: #e2cc97;
+  --gold-deep: #85652a;      /* logo gold, darkened for text on light backgrounds (5.1:1 on ivory) */
+  --beige: #ece3d3;
+  --beige-deep: #ddd0b9;
+  --ivory: #fbf9f4;
+  --charcoal: #262725;
+  --ink-soft: #55574f;
+  --line: #d9cfbd;
+  --danger: #9b2c22;
+  --ok: #1f5a3a;
+
+  /* Self-hosted (see Base.astro), so every device renders the same faces. */
+  --font-display: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;   /* headings, prices, tagline */
+  --font-text: 'Mulish', 'Segoe UI', system-ui, -apple-system, sans-serif; /* body, navigation, forms */
+  --font-caps: 'Cinzel', 'Trajan Pro', 'Cormorant Garamond', serif;        /* wordmark and capital labels only (no ₹ glyph) */
+
+  /* Fluid type scale (minor third on mobile, perfect fourth on large screens) */
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
+  --step-2: clamp(1.44rem, 1.28rem + 0.8vw, 1.95rem);
+  --step-3: clamp(1.73rem, 1.45rem + 1.4vw, 2.6rem);
+  --step-4: clamp(2.07rem, 1.6rem + 2.4vw, 3.5rem);
+  --step-5: clamp(2.5rem, 1.7rem + 4vw, 4.9rem);
+
+  --space-xs: clamp(0.5rem, 0.45rem + 0.25vw, 0.65rem);
+  --space-s: clamp(0.85rem, 0.75rem + 0.5vw, 1.15rem);
+  --space-m: clamp(1.25rem, 1.05rem + 1vw, 1.9rem);
+  --space-l: clamp(2rem, 1.6rem + 2vw, 3.25rem);
+  --space-xl: clamp(3.25rem, 2.4rem + 4vw, 6rem);
+  --space-2xl: clamp(4.5rem, 3rem + 7vw, 9rem);
+
+  --wrap: 78rem;
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --radius: 3px;
+  --header-h: 4.5rem;
+  color-scheme: light;
+}
+
+/* Large desktop and television screens: scale the whole system up so text
+   stays readable from a sofa, rather than leaving a narrow column. */
+@media (min-width: 1800px) { html { font-size: 112.5%; } :root { --wrap: 88rem; } }
+@media (min-width: 2400px) { html { font-size: 137.5%; } :root { --wrap: 92rem; } }
+@media (min-width: 3200px) { html { font-size: 175%; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; display: block; }
+img { height: auto; }
+a { color: var(--forest); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--forest-soft); }
+p { margin: 0 0 1em; max-width: 68ch; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+  color: var(--forest-deep);
+  text-wrap: balance;
+}
+h1 { font-size: var(--step-5); }
+h2 { font-size: var(--step-4); }
+h3 { font-size: var(--step-2); }
+h4 { font-size: var(--step-1); }
+
+:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; border-radius: 2px; }
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--forest); color: var(--ivory); padding: 0.6rem 1rem;
+}
+.skip-link:focus { top: 1rem; color: var(--ivory); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+.wrap--narrow { width: min(100% - 2 * var(--gutter), 46rem); margin-inline: auto; }
+.section { padding-block: var(--space-xl); }
+.section--tight { padding-block: var(--space-l); }
+.section--beige { background: var(--beige); }
+.section--forest { background: var(--forest-deep); color: var(--beige); }
+.section--forest h2, .section--forest h3 { color: var(--ivory); }
+.section--forest a { color: var(--champagne-soft); }
+.section--forest .section-head p { color: #cfc6b4; }
+
+/* Cormorant defaults to old-style figures; prices and headings read better with lining figures. */
+h1, h2, h3, h4, .pcard__price, .prop__price-value, .slide__price { font-variant-numeric: lining-nums; }
+.caps { font-family: var(--font-caps); text-transform: uppercase; letter-spacing: 0.14em; }
+h3, h4 { font-weight: 600; }
+.lede { font-size: var(--step-1); line-height: 1.55; color: var(--ink-soft); max-width: 58ch; }
+.muted { color: var(--ink-soft); }
+.small { font-size: var(--step--1); }
+
+/* Section header: heading left, optional link right */
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-s) var(--space-l); margin-bottom: var(--space-l); }
+.section-head h2 { margin: 0; max-width: 20ch; }
+.section-head h2::before, .page-head h1::before, .gold-rule::before {
+  content: ''; display: block; width: 3rem; height: 2px; background: var(--champagne); margin-bottom: 0.9rem;
+}
+.section-head p { margin: 0; max-width: 46ch; color: var(--ink-soft); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
+  min-height: 3rem; padding: 0.75em 1.5em;
+  font: 600 var(--step--1)/1.2 var(--font-text); letter-spacing: 0.02em;
+  border: 1px solid var(--forest); border-radius: var(--radius);
+  background: var(--forest); color: var(--ivory); text-decoration: none; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn:hover { background: var(--forest-deep); color: var(--ivory); border-color: var(--champagne); box-shadow: inset 0 0 0 1px var(--champagne); }
+.btn--gold { background: var(--champagne); border-color: var(--champagne); color: var(--forest-deep); }
+.btn--gold:hover { background: #cfac66; border-color: #cfac66; color: var(--forest-deep); box-shadow: none; }
+.btn--ghost { background: transparent; color: var(--forest); }
+.btn--ghost:hover { background: var(--forest); color: var(--ivory); border-color: var(--forest); box-shadow: none; }
+.btn--light { background: var(--ivory); border-color: var(--ivory); color: var(--forest-deep); }
+.btn--light:hover { background: var(--beige); color: var(--forest-deep); }
+.btn--outline-light { background: transparent; border-color: var(--champagne-soft); color: var(--ivory); }
+.btn--outline-light:hover { background: var(--ivory); color: var(--forest-deep); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+.text-link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--champagne); }
+
+/* Chips */
+.chip {
+  display: inline-block; padding: 0.2em 0.65em; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
+  background: var(--beige); color: var(--forest-deep); border: 1px solid var(--line);
+}
+.chip--status-under-offer { background: #f3e8cf; border-color: var(--champagne); }
+.chip--status-sold, .chip--status-rented { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+.chip--demo { background: #fff; border: 1px dashed var(--danger); color: var(--danger); }
+
+/* Forms */
+.field { display: grid; gap: 0.35rem; }
+.field label, .field legend { font-weight: 600; font-size: var(--step--1); color: var(--charcoal); }
+.field .hint { font-size: 0.8rem; color: var(--ink-soft); }
+.input, .select, .textarea {
+  width: 100%; min-height: 3rem; padding: 0.7rem 0.85rem;
+  font: inherit; font-size: 1rem; color: var(--charcoal);
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.textarea { min-height: 7rem; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--forest); outline: 2px solid var(--champagne-soft); outline-offset: 0; }
+.input[aria-invalid='true'], .select[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.82rem; min-height: 0; }
+.check { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft); }
+.check input { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; accent-color: var(--forest); flex: none; }
+
+/* Prose for articles, legal, location pages */
+.prose { font-size: var(--step-0); }
+.prose h2 { font-size: var(--step-3); margin-top: 1.6em; }
+.prose h3 { font-size: var(--step-2); margin-top: 1.4em; }
+.prose ul, .prose ol { padding-left: 1.2em; max-width: 66ch; }
+.prose li { margin-bottom: 0.4em; }
+.prose table { border-collapse: collapse; width: 100%; margin: 1.5em 0; font-size: var(--step--1); display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 0.6em 0.8em; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-weight: 700; color: var(--forest-deep); }
+.prose blockquote { margin: 1.5em 0; padding: 0.2em 0 0.2em 1.2em; border-left: 2px solid var(--champagne); color: var(--ink-soft); }
+.prose a { text-decoration-color: var(--champagne); }
+.prose h2::before { content: ''; display: block; width: 2rem; height: 2px; background: var(--champagne); margin-bottom: 0.7rem; }
+
+.notice {
+  border: 1px solid var(--champagne); background: #f7f0e1; padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius); font-size: var(--step--1); color: var(--charcoal);
+}
+.notice p:last-child { margin-bottom: 0; }
+
+/* Breadcrumbs */
+.crumbs { font-size: var(--step--1); color: var(--ink-soft); padding-top: var(--space-m); }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.4em; list-style: none; margin: 0; padding: 0; }
+.crumbs li + li::before { content: '/'; margin-right: 0.4em; color: var(--line); }
+.crumbs a { color: var(--ink-soft); }
+
+/* Page header used on inner pages */
+.page-head { padding-block: var(--space-l) var(--space-l); border-bottom: 1px solid var(--line); }
+.page-head h1 { font-size: var(--step-5); max-width: 18ch; }
+.page-head .lede { margin-top: 0.4em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

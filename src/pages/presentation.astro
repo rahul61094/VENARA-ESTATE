@@ -1,0 +1,107 @@
+---
+/**
+ * Presentation mode for televisions and meeting-room screens.
+ * Full-screen slides of currently marketed properties, large type,
+ * keyboard and remote friendly. Not indexed by search engines.
+ */
+import Base from '../layouts/Base.astro';
+import PropertyMedia from '../components/PropertyMedia.astro';
+import { getMarketedProperties, getLocationMap, artFor } from '../lib/properties';
+import { priceLabel, typeLabels, constructionLabels, primaryArea } from '../lib/format';
+import site from '../data/site.json';
+const props = await getMarketedProperties();
+const locMap = await getLocationMap();
+const slides = [...props.filter((p) => p.data.featured), ...props.filter((p) => !p.data.featured)];
+---
+<Base title="Presentation" description="Venara Estate property presentation for large screens." noindex bare>
+  <div class="deck" data-deck tabindex="-1">
+    {slides.length === 0 && <div class="slide is-active"><div class="slide__info"><h1>Venara Estate</h1><p>{site.tagline}</p></div></div>}
+    {slides.map((p, i) => {
+      const d = p.data; const area = primaryArea(d); const loc = locMap[d.location];
+      return (
+        <section class:list={['slide', { 'is-active': i === 0 }]} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
+          <div class="slide__media"><PropertyMedia image={d.images[0]} art={artFor(d.type, loc)} eager={i === 0} sizes="60vw" /></div>
+          <div class="slide__info">
+            <p class="slide__place">{d.micromarket}, {loc?.name}</p>
+            <h2>{d.title}</h2>
+            <p class="slide__price">{priceLabel(d)}</p>
+            <ul>
+              <li>{typeLabels[d.type]}{d.bedrooms ? `, ${d.bedrooms} BHK` : ''}</li>
+              {area && <li>{area.value} {area.label.toLowerCase()} area</li>}
+              <li>{constructionLabels[d.construction]}</li>
+              {d.demo && <li class="slide__demo">Demonstration listing, not for sale</li>}
+            </ul>
+            <p class="slide__ref">Ref. {d.refId}<br />venaraestate.com/property/{p.id}/</p>
+          </div>
+        </section>
+      );
+    })}
+    <footer class="deck__bar">
+      <p class="deck__brand"><img src="/brand/monogram.png" alt="" width="224" height="184" /> Venara Estate <span>{site.tagline}</span></p>
+      <p class="deck__contact">{site.phoneDisplay}</p>
+      <div class="deck__controls">
+        <button type="button" data-prev aria-label="Previous property">‹</button>
+        <button type="button" data-play aria-label="Pause slideshow" aria-pressed="false">❚❚</button>
+        <button type="button" data-next aria-label="Next property">›</button>
+        <button type="button" data-fs aria-label="Full screen">⛶</button>
+      </div>
+      <div class="deck__progress" aria-hidden="true"><span></span></div>
+    </footer>
+  </div>
+  <script>
+    const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+    const slides = [...deck.querySelectorAll<HTMLElement>('.slide')];
+    const bar = deck.querySelector<HTMLElement>('.deck__progress span')!;
+    const play = deck.querySelector<HTMLButtonElement>('[data-play]')!;
+    const DURATION = 12000;
+    let i = 0, timer = 0, paused = false, start = 0, raf = 0;
+    const show = (n: number) => {
+      slides[i]?.classList.remove('is-active'); slides[i]?.setAttribute('aria-hidden', 'true');
+      i = (n + slides.length) % slides.length;
+      slides[i].classList.add('is-active'); slides[i].setAttribute('aria-hidden', 'false');
+      restart();
+    };
+    const tick = () => { if (!paused) { const p = Math.min(1, (performance.now() - start) / DURATION); bar.style.transform = `scaleX(${p})`; } raf = requestAnimationFrame(tick); };
+    const restart = () => { clearTimeout(timer); start = performance.now(); if (!paused && slides.length > 1) timer = window.setTimeout(() => show(i + 1), DURATION); };
+    const togglePause = () => { paused = !paused; play.setAttribute('aria-pressed', String(paused)); play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow'); play.textContent = paused ? '▶' : '❚❚'; restart(); };
+    deck.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    deck.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    play.addEventListener('click', togglePause);
+    deck.querySelector('[data-fs]')!.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'PageDown', 'MediaTrackNext'].includes(e.key)) show(i + 1);
+      if (['ArrowLeft', 'PageUp', 'MediaTrackPrevious'].includes(e.key)) show(i - 1);
+      if (e.key === ' ' || e.key === 'MediaPlayPause') { e.preventDefault(); togglePause(); }
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) togglePause();
+    restart(); tick();
+  </script>
+</Base>
+<style>
+  :global(body.is-bare) { background: var(--forest-deep); }
+  .deck { position: fixed; inset: 0; color: var(--ivory); background: var(--forest-deep); overflow: hidden; }
+  .slide { position: absolute; inset: 0 0 5.5rem; display: grid; grid-template-columns: 1fr; opacity: 0; transition: opacity .8s ease; }
+  .slide.is-active { opacity: 1; }
+  @media (min-aspect-ratio: 4/3) { .slide { grid-template-columns: 3fr 2fr; } }
+  .slide__media { position: relative; min-height: 40vh; }
+  .slide__media :global(img), .slide__media :global(.pm-placeholder) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slide__info { padding: 5vmin; display: flex; flex-direction: column; justify-content: center; gap: 1.5vmin; }
+  .slide__place { color: var(--champagne-soft); font-size: clamp(1rem, 2.4vmin, 2.4rem); margin: 0; }
+  .slide h2, .slide h1 { color: var(--ivory); font-size: clamp(2rem, 5.5vmin, 6rem); line-height: 1.05; margin: 0; }
+  .slide__price { font-family: var(--font-display); font-size: clamp(1.6rem, 4.4vmin, 4.6rem); color: var(--champagne-soft); margin: 0; }
+  .slide ul { list-style: none; margin: 0; padding: 0; font-size: clamp(1rem, 2.4vmin, 2.4rem); display: grid; gap: 0.6vmin; }
+  .slide__demo { color: #f3b8ae; }
+  .slide__ref { font-size: clamp(0.85rem, 1.7vmin, 1.7rem); color: #cfc6b4; margin: 1vmin 0 0; }
+  .deck__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5.5rem; display: flex; align-items: center; gap: 2rem; padding: 0 5vmin; border-top: 1px solid rgba(227,212,176,.25); }
+  .deck__brand { font-family: var(--font-caps); font-size: clamp(1rem, 2.2vmin, 2.2rem); margin: 0; display: flex; align-items: center; gap: 0.7em; letter-spacing: 0.16em; text-transform: uppercase; color: var(--champagne); }
+  .deck__brand img { height: 2.4em; width: auto; }
+  .deck__brand span { font-family: var(--font-display); font-style: italic; letter-spacing: 0; text-transform: none; }
+  .deck__brand span { font-style: italic; color: var(--champagne-soft); margin-left: 0.6em; font-size: 0.75em; }
+  .deck__contact { margin: 0 0 0 auto; font-size: clamp(1rem, 2.2vmin, 2.2rem); }
+  .deck__controls { display: flex; gap: 0.5rem; }
+  .deck__controls button { min-width: 3rem; min-height: 3rem; background: transparent; color: var(--ivory); border: 1px solid rgba(227,212,176,.4); border-radius: var(--radius); font-size: 1.2rem; cursor: pointer; }
+  .deck__controls button:hover, .deck__controls button:focus-visible { background: var(--ivory); color: var(--forest-deep); }
+  .deck__progress { position: absolute; left: 0; right: 0; top: -1px; height: 2px; }
+  .deck__progress span { display: block; height: 100%; background: var(--champagne); transform-origin: left; transform: scaleX(0); }
+  @media (max-width: 700px) { .deck__contact { display: none; } .deck__bar { gap: 1rem; } }
+</style>

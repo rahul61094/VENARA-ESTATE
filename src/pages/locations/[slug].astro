@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Illustration from '../../components/Illustration.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getMarketedProperties, getLocationMap } from '../../lib/properties';
+import { breadcrumbSchema } from '../../lib/schema';
+import { dateLabel } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const locs = await getCollection('locations');
+  return locs.map((l) => ({ params: { slug: l.id }, props: { loc: l } }));
+}
+const { loc } = Astro.props as { loc: CollectionEntry<'locations'> };
+const { Content } = await render(loc);
+const locMap = await getLocationMap();
+const props = (await getMarketedProperties()).filter((p) => p.data.location === loc.id);
+const articles = (await getCollection('articles')).filter((a) => !a.data.draft && ((a.body ?? '').includes(`/locations/${loc.id}/`) || a.data.title.includes(loc.data.name)));
+const others = (await getCollection('locations')).filter((l) => l.id !== loc.id).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }, { name: loc.data.name, href: `/locations/${loc.id}/` }];
+---
+<Base title={loc.data.seoTitle} description={loc.data.seoDescription} schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap loc-head">
+    <div>
+      <p class="muted">{loc.data.region}</p>
+      <h1>{loc.data.name}</h1>
+      <p class="lede">{loc.data.summary}</p>
+      <div class="btn-row">
+        <a class="btn" href={`/properties/?location=${loc.id}`}>{props.length ? `View ${props.length} ${props.length === 1 ? 'property' : 'properties'}` : 'Request a private shortlist'}</a>
+        <a class="btn btn--ghost" href="#enquire">Speak to an advisor</a>
+      </div>
+    </div>
+    <Illustration kind={loc.data.illustration} class="loc-head__art" />
+  </header>
+
+  <div class="wrap loc-body">
+    <div class="prose"><Content /></div>
+    <aside class="loc-aside">
+      {loc.data.propertyTypes.length > 0 && (
+        <div>
+          <h2>Typical properties</h2>
+          <ul>{loc.data.propertyTypes.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      )}
+      {loc.data.considerations.length > 0 && (
+        <div>
+          <h2>Before you buy here</h2>
+          <ul>{loc.data.considerations.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      )}
+      <p class="small muted">Guide last updated {dateLabel(loc.data.lastUpdated)}. General information only.</p>
+    </aside>
+  </div>
+
+  <section class="section section--beige" aria-labelledby="loc-props-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="loc-props-h">Properties in {loc.data.name}</h2></div>
+      {props.length ? (
+        <ul class="grid" role="list">{props.map((p) => <li><PropertyCard property={p} location={locMap[p.data.location]} /></li>)}</ul>
+      ) : (
+        <p>We do not have a verified {loc.data.name} listing on the site right now. Many homes here are offered privately. <a href="#enquire">Tell us what you are looking for</a> and we will prepare a shortlist.</p>
+      )}
+    </div>
+  </section>
+
+  {articles.length > 0 && (
+    <section class="wrap section--tight section">
+      <h2 class="small-h">Further reading</h2>
+      <ul class="reading">{articles.map((a) => <li><a href={`/insights/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+    </section>
+  )}
+
+  <section class="section" id="enquire" aria-labelledby="loc-enq-h">
+    <div class="wrap loc-enq">
+      <div>
+        <h2 id="loc-enq-h">Considering {loc.data.name}?</h2>
+        <p class="lede">Tell us what you are looking for and an advisor who knows this market will be in touch.</p>
+        <p class="small">Other markets: {others.map((o, i) => <>{i > 0 && ', '}<a href={`/locations/${o.id}/`}>{o.data.name}</a></>)}</p>
+      </div>
+      <div class="card"><EnquiryForm type="advisory" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .loc-head { display: grid; gap: var(--space-l); align-items: center; padding-block: var(--space-m) var(--space-l); border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .loc-head { grid-template-columns: 1.4fr 1fr; } }
+  .loc-head h1 { font-size: var(--step-5); margin-bottom: 0.2em; }
+  .loc-head__art { color: var(--forest); width: 100%; max-width: 28rem; justify-self: center; }
+  @media (max-width: 899px) { .loc-head__art { max-width: 16rem; justify-self: start; } }
+  .loc-body { display: grid; gap: var(--space-l); padding-block: var(--space-l) var(--space-xl); }
+  @media (min-width: 1000px) { .loc-body { grid-template-columns: minmax(0, 1.6fr) 1fr; } }
+  .loc-aside { display: grid; gap: var(--space-m); align-content: start; }
+  .loc-aside > div { border-top: 2px solid var(--forest); padding-top: var(--space-s); }
+  .loc-aside h2 { font-size: var(--step-2); }
+  .loc-aside ul { padding-left: 1.1em; margin: 0; }
+  .loc-aside li { margin-bottom: 0.5em; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .small-h { font-size: var(--step-2); }
+  .reading { padding-left: 1.1em; }
+  .loc-enq { display: grid; gap: var(--space-l); }
+  @media (min-width: 1000px) { .loc-enq { grid-template-columns: 1fr 1.5fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+</style>

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { breadcrumbSchema } from '../../lib/schema';
+import { dateLabel } from '../../lib/format';
+const articles = (await getCollection('articles')).filter((a) => !a.data.draft).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Journal', href: '/insights/' }];
+---
+<Base title="Journal: guides to buying property in Mumbai" description="Practical guides on carpet area, due diligence, second homes and buying property in Mumbai, Lonavala, Karjat and Alibaug from Venara Estate." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap page-head">
+    <h1>Journal</h1>
+    <p class="lede">Guides written to help you make a sound decision. General information, not legal or financial advice.</p>
+  </header>
+  <section class="wrap section">
+    <ul class="articles" role="list">
+      {articles.map((a) => (
+        <li>
+          <p class="articles__meta">{a.data.category}, <time datetime={a.data.published.toISOString()}>{dateLabel(a.data.published)}</time></p>
+          <h2><a href={`/insights/${a.id}/`}>{a.data.title}</a></h2>
+          <p class="muted">{a.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .articles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 52rem; }
+  .articles li { border-top: 1px solid var(--line); padding: var(--space-m) 0; }
+  .articles__meta { font-family: var(--font-caps); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; color: var(--gold-deep); font-weight: 600; margin-bottom: 0.4rem; }
+  .articles h2 { font-size: var(--step-3); }
+  .articles h2 a { color: var(--forest-deep); text-decoration: none; }
+  .articles h2 a:hover { text-decoration: underline; text-decoration-color: var(--champagne); text-decoration-thickness: 1px; }
+</style>

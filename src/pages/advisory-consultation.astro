@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Speak to an advisor', href: '/advisory-consultation/' }];
+---
+<Base title="Speak to a property advisor" description="Book a consultation with a Venara Estate advisor about buying a luxury home, second home, villa or plot in Mumbai, Lonavala, Karjat or Alibaug." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <div class="wrap journey">
+    <div>
+      <h1>Speak to an advisor</h1>
+      <p class="lede">For buyers and investors. Tell us what you are looking for and we will prepare a shortlist, including homes that are not publicly listed.</p>
+      <h2>What happens next</h2>
+      <ol class="next">
+        <li>An advisor calls or messages you, usually within a few hours on working days.</li>
+        <li>A 20 to 30 minute conversation about your brief, budget and timeline.</li>
+        <li>A written shortlist with areas, price basis and document status for each option.</li>
+      </ol>
+      <p class="small muted">No obligation and no fee for an initial consultation. If a paid research or advisory engagement would suit you, we will say so and agree it in writing first.</p>
+      <p class="small">Prefer to talk now? Call <a href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="advisory_page">{site.phoneDisplay}</a>.</p>
+    </div>
+    <div class="card" id="enquire"><EnquiryForm type="advisory" /></div>
+  </div>
+</Base>
+<style>
+  .journey { display: grid; gap: var(--space-l); padding-block: var(--space-m) var(--space-xl); align-items: start; }
+  @media (min-width: 1000px) { .journey { grid-template-columns: 1fr 1.4fr; } }
+  .journey h1 { font-size: var(--step-5); }
+  .journey h2 { font-size: var(--step-2); margin-top: var(--space-m); }
+  .next { padding-left: 1.2em; } .next li { margin-bottom: 0.5em; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+</style>

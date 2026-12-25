@@ -1,0 +1,249 @@
+# Venara Estate content admin (Decap CMS)
+# Editors sign in at https://www.venaraestate.com/admin/
+# Each save commits to the Git repository; Netlify rebuilds the site
+# automatically, usually within two minutes.
+
+backend:
+  name: github
+  repo: rahul61094/VENARA-ESTATE
+  branch: main
+  base_url: https://api.netlify.com   # Netlify acts as the GitHub OAuth provider
+  auth_endpoint: auth
+  commit_messages:
+    create: 'Add {{collection}} "{{slug}}"'
+    update: 'Update {{collection}} "{{slug}}"'
+    delete: 'Remove {{collection}} "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+# Editorial workflow gives Draft -> In review -> Ready states before publishing.
+publish_mode: editorial_workflow
+
+# Run `npx decap-server` next to `npm run dev` to edit locally without GitHub.
+local_backend: true
+
+media_folder: public/uploads
+public_folder: /uploads
+site_url: https://www.venaraestate.com
+display_url: https://www.venaraestate.com
+logo_url: /brand/monogram.png
+
+collections:
+  # ------------------------------------------------------------------
+  - name: properties
+    label: Properties
+    label_singular: Property
+    description: >
+      Every listing on the site. Use status to mark a property Under offer,
+      Sold, Rented or Inactive. Sold and rented pages stay online but are
+      removed from search results and the sitemap. Inactive and Draft
+      properties are not published at all.
+    folder: src/content/properties
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    summary: '{{refId}} | {{title}} | {{status}}'
+    sortable_fields: [title, refId, status, listedDate, lastUpdated]
+    view_filters:
+      - { label: Available, field: status, pattern: available }
+      - { label: Under offer, field: status, pattern: under-offer }
+      - { label: Sold or rented, field: status, pattern: 'sold|rented' }
+      - { label: Not verified, field: dataVerified, pattern: false }
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Descriptive, for example "4 BHK villa with private pool, Tungarli"' }
+      - { label: URL slug, name: slug, widget: string, pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Lowercase words separated by hyphens'], hint: 'Becomes /property/your-slug/. Never change it after publishing.' }
+      - { label: Reference ID, name: refId, widget: string, pattern: ['^VE-[A-Z]{3}-\d{3}$', 'Format VE-LON-001'], hint: 'VE + 3-letter market code + number. Unique and permanent.' }
+      - label: Status
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: Draft (not published), value: draft }
+          - { label: Available, value: available }
+          - { label: Under offer, value: under-offer }
+          - { label: Sold, value: sold }
+          - { label: Rented, value: rented }
+          - { label: Inactive (hidden), value: inactive }
+      - { label: Transaction, name: transaction, widget: select, default: buy, options: [{ label: For sale, value: buy }, { label: For rent, value: rent }] }
+      - label: Property type
+        name: type
+        widget: select
+        options: [apartment, penthouse, villa, bungalow, plot, land, farmhouse, commercial]
+      - label: Categories
+        name: categories
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: Luxury, value: luxury }
+          - { label: Second home, value: second-home }
+          - { label: Investment, value: investment }
+          - { label: New project, value: new-project }
+          - { label: Resale, value: resale }
+      - { label: Location, name: location, widget: relation, collection: locations, search_fields: [name], value_field: '{{slug}}', display_fields: [name] }
+      - { label: Micro-market, name: micromarket, widget: string, hint: 'Neighbourhood, for example Tungarli or Bandra West' }
+      - { label: Public address line, name: addressLine, widget: string, required: false, hint: 'Area level only. Never publish a flat number without the owner''s consent.' }
+      - { label: Price (INR), name: price, widget: number, value_type: int, required: false, hint: 'Full rupees, for example 49100000 for ₹4.91 Cr. Monthly rent for rentals.' }
+      - label: Price qualifier
+        name: priceQualifier
+        widget: select
+        default: exact
+        options: [{ label: Exact, value: exact }, { label: Onwards, value: onwards }, { label: Negotiable, value: negotiable }, { label: Per month (rent), value: per-month }]
+      - { label: Price on request, name: priceOnRequest, widget: boolean, default: false }
+      - { label: Price basis, name: priceBasis, widget: string, required: false, hint: 'What the price includes, for example "Agreement value; stamp duty, registration and GST extra"' }
+      - { label: Bedrooms, name: bedrooms, widget: number, value_type: int, required: false }
+      - { label: Bathrooms, name: bathrooms, widget: number, value_type: int, required: false }
+      - { label: Carpet area (sq ft, RERA definition), name: carpetArea, widget: number, value_type: int, required: false }
+      - { label: Built-up area (sq ft), name: builtUpArea, widget: number, value_type: int, required: false }
+      - { label: Usable area (sq ft), name: usableArea, widget: number, value_type: int, required: false }
+      - { label: Plot area (sq ft), name: plotArea, widget: number, value_type: int, required: false }
+      - label: Construction status
+        name: construction
+        widget: select
+        options: [{ label: Ready to move, value: ready }, { label: Under construction, value: under-construction }, { label: Upcoming launch, value: upcoming }]
+      - { label: Possession (YYYY-MM), name: possession, widget: string, required: false, pattern: ['^\d{4}-\d{2}$', 'Format 2028-06'] }
+      - { label: Occupation certificate status, name: ocStatus, widget: string, required: false }
+      - { label: MahaRERA registration number, name: reraNumber, widget: string, required: false, hint: 'Only a number you have checked on maharera.maharashtra.gov.in' }
+      - { label: MahaRERA QR code image, name: reraQr, widget: image, required: false }
+      - { label: RERA note (if not registered), name: reraNote, widget: string, required: false, hint: 'For example "Resale independent villa; project registration not applicable."' }
+      - { label: Developer, name: developer, widget: string, required: false, hint: 'Only with the developer''s authorisation' }
+      - { label: Project name, name: project, widget: string, required: false }
+      - { label: Amenities, name: amenities, widget: list, required: false, hint: 'Short labels, for example "Private swimming pool"' }
+      - { label: Features, name: features, widget: list, required: false }
+      - label: Nearby places
+        name: nearby
+        widget: list
+        required: false
+        fields:
+          - { label: Place, name: place, widget: string }
+          - { label: Distance, name: distance, widget: string }
+      - label: Photos
+        name: images
+        widget: list
+        required: false
+        hint: 'First photo is the cover. Upload full-size JPGs; the site resizes them automatically.'
+        fields:
+          - { label: Image, name: src, widget: image }
+          - { label: Description (alt text), name: alt, widget: string, hint: 'What the photo shows, for example "Living room opening to the pool deck"' }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - label: Floor plans
+        name: floorPlans
+        widget: list
+        required: false
+        fields:
+          - { label: Image, name: src, widget: image }
+          - { label: Description, name: alt, widget: string }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Brochure (PDF), name: brochure, widget: file, required: false }
+      - { label: Video URL (YouTube), name: videoUrl, widget: string, required: false }
+      - { label: Map search text, name: mapQuery, widget: string, required: false, hint: 'Optional text used for the Google Maps link' }
+      - { label: Featured on homepage, name: featured, widget: boolean, default: false }
+      - { label: Listed date, name: listedDate, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+      - { label: Last updated, name: lastUpdated, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+      - { label: Details verified by Venara, name: dataVerified, widget: boolean, default: false }
+      - { label: Verified on, name: verifiedOn, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD, required: false }
+      - { label: Internal source note (not shown publicly), name: sourceNote, widget: text, required: false }
+      - { label: SEO title (optional, max 70), name: seoTitle, widget: string, required: false }
+      - { label: SEO description (optional, max 170), name: seoDescription, widget: text, required: false }
+      - { label: Demo listing (never for real properties), name: demo, widget: hidden, default: false }
+      - { label: Description, name: body, widget: markdown }
+
+  # ------------------------------------------------------------------
+  - name: locations
+    label: Locations
+    label_singular: Location
+    folder: src/content/locations
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: name
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: URL slug, name: slug, widget: string, hint: 'Becomes /locations/your-slug/. Never change after publishing.' }
+      - { label: Region, name: region, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+      - { label: Illustration, name: illustration, widget: select, options: [skyline, suburbs, hills, river, coast] }
+      - { label: Typical property types, name: propertyTypes, widget: list, required: false }
+      - { label: Buying considerations, name: considerations, widget: list, required: false }
+      - { label: SEO title, name: seoTitle, widget: string }
+      - { label: SEO description, name: seoDescription, widget: text }
+      - { label: Last updated, name: lastUpdated, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+      - { label: Guide, name: body, widget: markdown }
+
+  # ------------------------------------------------------------------
+  - name: articles
+    label: Journal
+    label_singular: Article
+    folder: src/content/articles
+    create: true
+    slug: '{{fields.slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: URL slug, name: slug, widget: string }
+      - { label: Description (max 170), name: description, widget: text }
+      - { label: Category, name: category, widget: select, options: [Buying guide, Due diligence, Location guide, Market insight, FAQ] }
+      - { label: Author, name: author, widget: string, default: Venara Estate advisory team }
+      - { label: Published, name: published, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+      - { label: Updated, name: updated, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+      - { label: Draft (hidden from site), name: draft, widget: boolean, default: true }
+      - { label: Related article slugs, name: related, widget: list, required: false }
+      - { label: Body, name: body, widget: markdown }
+
+  # ------------------------------------------------------------------
+  - name: services
+    label: Services
+    label_singular: Service
+    folder: src/content/services
+    create: true
+    slug: '{{fields.slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: URL slug, name: slug, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Order, name: order, widget: number, value_type: int }
+      - { label: Who it is for, name: audience, widget: text }
+      - { label: Includes, name: includes, widget: list }
+      - { label: Does not include, name: excludes, widget: list, required: false }
+      - { label: Enquiry form, name: cta, widget: select, options: [advisory, list, partner] }
+      - { label: SEO title, name: seoTitle, widget: string }
+      - { label: SEO description, name: seoDescription, widget: text }
+      - { label: Body, name: body, widget: markdown }
+
+  # ------------------------------------------------------------------
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Business details
+        file: src/data/site.json
+        fields:
+          - { label: Business name, name: name, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Descriptor (under the logo), name: descriptor, widget: string }
+          - { label: Description, name: description, widget: text }
+          - { label: Phone (display), name: phoneDisplay, widget: string }
+          - { label: Phone (international format, e.g. +919820345994), name: phoneE164, widget: string, pattern: ['^\+\d{8,15}$', 'Use +91 followed by the number'] }
+          - { label: WhatsApp number (digits only, with country code), name: whatsapp, widget: string, pattern: ['^\d{8,15}$', 'Digits only, e.g. 919820345994'] }
+          - { label: Email, name: email, widget: string }
+          - label: Address
+            name: address
+            widget: object
+            fields:
+              - { label: Line 1, name: line1, widget: string }
+              - { label: Line 2, name: line2, widget: string }
+              - { label: City, name: city, widget: string }
+              - { label: State, name: region, widget: string }
+              - { label: PIN code, name: postalCode, widget: string, required: false }
+              - { label: Country code, name: country, widget: hidden, default: IN }
+          - { label: Office hours, name: hours, widget: string }
+          - { label: MahaRERA agent registration number, name: reraAgentNumber, widget: string, required: false, hint: 'Shown in the footer, About page and disclaimer once entered.' }
+          - { label: Grievance and privacy email, name: grievanceEmail, widget: string }
+          - label: Social profiles
+            name: social
+            widget: object
+            fields:
+              - { label: Instagram URL, name: instagram, widget: string, required: false }
+              - { label: LinkedIn URL, name: linkedin, widget: string, required: false }
+              - { label: YouTube URL, name: youtube, widget: string, required: false }
+              - { label: Facebook URL, name: facebook, widget: string, required: false }
+          - { label: Google Business Profile URL, name: googleBusinessProfileUrl, widget: string, required: false }

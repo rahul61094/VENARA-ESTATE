@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'List your property', href: '/list-your-property/' }];
+---
+<Base title="List your property with Venara Estate" description="Sell or lease a luxury apartment, villa, bungalow or plot in Mumbai, Lonavala, Karjat or Alibaug with careful presentation to qualified buyers." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <div class="wrap journey">
+    <div>
+      <h1>List your property</h1>
+      <p class="lede">For owners of premium apartments, villas, bungalows and land who want their property presented properly, to buyers who have been qualified.</p>
+      <h2>How listing works</h2>
+      <ol class="next">
+        <li><strong>Review.</strong> We discuss the property, your goals and a realistic pricing approach.</li>
+        <li><strong>Documents.</strong> We ask for the documents a serious buyer will want to see: title, approvals, OC or RERA details, society NOC where relevant.</li>
+        <li><strong>Authorisation.</strong> We agree terms and you authorise us in writing. Nothing is published before this.</li>
+        <li><strong>Presentation.</strong> Professional photography and an accurate written profile, which you approve.</li>
+        <li><strong>Buyers.</strong> We qualify enquiries, manage viewings and negotiate on your behalf.</li>
+      </ol>
+      <p class="small muted">You decide how public the listing is. We can present your property privately to selected buyers only.</p>
+    </div>
+    <div class="card" id="enquire"><EnquiryForm type="owner" heading="Tell us about your property" /></div>
+  </div>
+</Base>
+<style>
+  .journey { display: grid; gap: var(--space-l); padding-block: var(--space-m) var(--space-xl); align-items: start; }
+  @media (min-width: 1000px) { .journey { grid-template-columns: 1fr 1.4fr; } }
+  .journey h1 { font-size: var(--step-5); }
+  .journey h2 { font-size: var(--step-2); margin-top: var(--space-m); }
+  .next { padding-left: 1.2em; } .next li { margin-bottom: 0.6em; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-m); }
+  .card :global(.enquiry__heading) { font-size: var(--step-2); }
+</style>

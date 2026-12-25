@@ -1,0 +1,27 @@
+---
+/**
+ * Responsive image. On Netlify (PUBLIC_IMAGE_CDN=netlify) uploads are resized
+ * and converted to AVIF/WebP on the fly by Netlify Image CDN, so editors can
+ * upload full-size photos through the CMS without slowing the site.
+ */
+interface Props {
+  src: string; alt: string; widths?: number[]; sizes?: string;
+  eager?: boolean; class?: string; width?: number; height?: number;
+}
+const { src, alt, widths = [480, 800, 1200, 1600], sizes = '100vw', eager = false, class: cls, width = 1600, height = 1067 } = Astro.props;
+const useCdn = import.meta.env.PUBLIC_IMAGE_CDN === 'netlify' && src.startsWith('/');
+const url = (w: number) => `/.netlify/images?url=${encodeURIComponent(src)}&w=${w}&q=72`;
+const srcset = useCdn ? widths.map((w) => `${url(w)} ${w}w`).join(', ') : undefined;
+---
+<img
+  src={useCdn ? url(widths[Math.min(1, widths.length - 1)]) : src}
+  srcset={srcset}
+  sizes={useCdn ? sizes : undefined}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'sync' : 'async'}
+  fetchpriority={eager ? 'high' : undefined}
+  class={cls}
+/>

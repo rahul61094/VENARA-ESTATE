@@ -1,0 +1,89 @@
+---
+import site from '../data/site.json';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/properties/', label: 'Properties', match: /^\/(properties|property)\// },
+  { href: '/locations/', label: 'Locations', match: /^\/locations\// },
+  { href: '/services/', label: 'Services', match: /^\/services\// },
+  { href: '/insights/', label: 'Journal', match: /^\/insights\// },
+  { href: '/about/', label: 'About', match: /^\/about\// },
+  { href: '/contact/', label: 'Contact', match: /^\/contact\// },
+];
+---
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="/" aria-label="Venara Estate home">
+      <picture><source srcset="/brand/monogram-120.webp" type="image/webp" /><img class="wordmark__mark" src="/brand/monogram-120.png" alt="" width="146" height="120" fetchpriority="low" /></picture>
+      <span class="wordmark__text">
+        <span class="wordmark__name">Venara Estate</span>
+        <span class="wordmark__desc">{site.descriptor}</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Main">
+      <ul id="primary-menu" class="primary-nav__list">
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={item.match.test(path) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+        <li class="primary-nav__cta"><a class="btn btn--gold" href="/advisory-consultation/">Speak to an advisor</a></li>
+      </ul>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="l1" d="M4 8h16"/><path class="l2" d="M4 16h16"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const list = document.getElementById('primary-menu');
+  if (btn && list) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      list.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => set(false));
+  }
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--ivory); border-bottom: 1px solid var(--line); box-shadow: inset 0 -1px 0 var(--champagne-soft); }
+  .site-header::before { content: ''; display: block; height: 3px; background: var(--champagne); }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 1rem; }
+  .wordmark { text-decoration: none; color: var(--forest-deep); display: inline-flex; align-items: center; gap: 0.6rem; }
+  .wordmark { gap: 0.75rem; }
+  .wordmark picture { display: flex; flex: none; }
+  .wordmark__mark { height: 2.9rem; width: auto; flex: none; }
+  .wordmark__text { display: grid; line-height: 1.1; padding-left: 0.75rem; border-left: 1px solid var(--champagne-soft); }
+  .wordmark__name { font-family: var(--font-caps); font-weight: 500; font-size: clamp(0.98rem, 0.88rem + 0.45vw, 1.24rem); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-deep); }
+  .wordmark__desc { font-family: var(--font-display); font-weight: 500; font-size: clamp(0.8rem, 0.75rem + 0.2vw, 0.95rem); color: var(--ink-soft); letter-spacing: 0.02em; margin-top: 0.2rem; }
+  @media (max-width: 380px) { .wordmark__desc { display: none; } .wordmark__mark { height: 2.4rem; } }
+  .primary-nav__list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(0.9rem, 0.4rem + 1.2vw, 2rem); }
+  .primary-nav__list a:not(.btn) { color: var(--charcoal); text-decoration: none; font-size: var(--step--1); font-weight: 500; padding-block: 0.4rem; border-bottom: 1px solid transparent; }
+  .primary-nav__list a:not(.btn):hover, .primary-nav__list a[aria-current='page'] { border-bottom: 2px solid var(--champagne); color: var(--forest-deep); }
+  .primary-nav__cta .btn { min-height: 2.6rem; padding: 0.55em 1.1em; }
+  .menu-toggle { display: none; background: none; border: 0; padding: 0.6rem; margin-right: -0.6rem; color: var(--forest-deep); cursor: pointer; min-width: 44px; min-height: 44px; }
+  .menu-toggle svg { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform .2s ease; }
+  .menu-toggle path { transition: transform .2s ease; transform-origin: center; }
+  .menu-toggle[aria-expanded='true'] .l1 { transform: translateY(4px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .l2 { transform: translateY(-4px) rotate(-45deg); }
+
+  @media (max-width: 1023px) {
+    .menu-toggle { display: inline-grid; place-items: center; }
+    .primary-nav__list {
+      position: fixed; inset: var(--header-h) 0 0 0; z-index: 49;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: var(--space-m) var(--gutter); background: var(--ivory);
+      overflow-y: auto; visibility: hidden; opacity: 0; transition: opacity .2s ease, visibility .2s;
+    }
+    .primary-nav__list.is-open { visibility: visible; opacity: 1; }
+    .primary-nav__list li { border-bottom: 1px solid var(--line); }
+    .primary-nav__list a:not(.btn) { display: block; font-family: var(--font-display); font-size: var(--step-2); padding-block: 0.9rem; border: 0; }
+    .primary-nav__cta { border: 0 !important; padding-top: var(--space-m); }
+    .primary-nav__cta .btn { width: 100%; min-height: 3.2rem; }
+  }
+  :global(html.menu-open) { overflow: hidden; }
+</style>

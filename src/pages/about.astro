@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import site from '../data/site.json';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }];
+---
+<Base title="About Venara Estate" description="Venara Estate is a Mumbai real estate advisory that curates and verifies luxury homes, second homes, villas and plots, and represents clients with discretion." schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <header class="wrap page-head">
+    <h1>Curating legacies, one home at a time.</h1>
+    <p class="lede">Venara Estate is a real estate advisory based at {site.address.line1}, {site.address.line2}, Mumbai. We help families and individuals buy, sell and hold homes and land that are meant to last.</p>
+  </header>
+
+  <div class="wrap about">
+    <section>
+      <h2>Our philosophy</h2>
+      <p>A home of real quality is rarely bought twice. It is lived in, added to, and often handed on. That is what we mean by curating legacies: helping you choose property you will still be glad to own in twenty years, and making sure it is sound on paper as well as on the ground.</p>
+    </section>
+    <section>
+      <h2>Curated, not catalogued</h2>
+      <p>Large portals list everything. We list a small number of properties we are authorised to represent and have looked at closely. When a client's brief does not match anything on the site, we search privately, through owners and developers we know, rather than sending a long list of options.</p>
+    </section>
+    <section>
+      <h2>Transparent by default</h2>
+      <p>We state areas on a clearly labelled basis, explain what a price includes, and say when a detail has not yet been verified. We do not promise appreciation or rental returns, and we do not present claims about approvals or future infrastructure as facts.</p>
+    </section>
+    <section>
+      <h2>How we advise</h2>
+      <p>One advisor works with you from the first conversation through viewings, due diligence, negotiation and registration. We work alongside your lawyer, chartered accountant and bank rather than replacing them, and we are clear about which parts of the process each of them owns.</p>
+    </section>
+    <section>
+      <h2>Relationships over transactions</h2>
+      <p>We would rather advise you not to buy than help you buy the wrong property. A shortlist of one, or none, can be the right outcome. Our aim is to be the advisor you call again, and recommend to the people you care about.</p>
+    </section>
+  </div>
+
+  <section class="section section--beige">
+    <div class="wrap facts">
+      <h2>Company details</h2>
+      <dl>
+        <div><dt>Office</dt><dd>{site.address.line1}, {site.address.line2}, {site.address.city}, {site.address.region}</dd></div>
+        <div><dt>Phone</dt><dd><a href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="about">{site.phoneDisplay}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div><dt>Office hours</dt><dd>{site.hours}</dd></div>
+        {site.reraAgentNumber && <div><dt>MahaRERA agent registration</dt><dd>{site.reraAgentNumber}</dd></div>}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="enquire">
+    <div class="wrap--narrow"><EnquiryForm type="advisory" heading="Start a conversation" /></div>
+  </section>
+</Base>
+<style>
+  .page-head h1 { max-width: 16ch; }
+  .about { display: grid; gap: var(--space-l) var(--space-xl); padding-block: var(--space-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+  .about h2 { font-size: var(--step-3); }
+  .facts { display: grid; gap: var(--space-m); }
+  @media (min-width: 900px) { .facts { grid-template-columns: 1fr 2fr; } }
+  .facts dl { margin: 0; display: grid; gap: 0; }
+  .facts dl > div { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--beige-deep); }
+  .facts dt { color: var(--ink-soft); }
+  .facts dd { margin: 0; font-weight: 600; }
+  @media (max-width: 560px) { .facts dl > div { grid-template-columns: 1fr; gap: 0.1rem; } }
+</style>

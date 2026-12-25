@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="wrap--narrow nf">
+    <h1>This page could not be found.</h1>
+    <p class="lede">The link may be out of date, or the property may no longer be listed.</p>
+    <div class="btn-row">
+      <a class="btn" href="/properties/">Browse properties</a>
+      <a class="btn btn--ghost" href="/">Go to the homepage</a>
+    </div>
+    <p class="small muted">Looking for something specific? Call <a href={`tel:${site.phoneE164}`}>{site.phoneDisplay}</a> or <a href="/contact/">contact us</a>.</p>
+  </section>
+</Base>
+<style>.nf { padding-block: var(--space-2xl); } .nf h1 { font-size: var(--step-4); }</style>

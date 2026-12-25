@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { dateLabel } from '../lib/format';
+interface Props { title: string; description: string; path: string; updated: Date }
+const { title, description, path, updated } = Astro.props;
+const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: path }];
+---
+<Base title={title} description={description} schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap--narrow legal">
+    <h1>{title}</h1>
+    <p class="small muted">Last updated {dateLabel(updated)}.</p>
+    <p class="notice">This document is pending review by legal counsel and may be revised. If you have a question about it, write to <a href="mailto:info@venaraestate.com">info@venaraestate.com</a>.</p>
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+<style>
+  .legal { padding-block: var(--space-m) var(--space-xl); }
+  .legal h1 { font-size: var(--step-4); }
+  .legal .notice { margin-block: var(--space-m); }
+</style>

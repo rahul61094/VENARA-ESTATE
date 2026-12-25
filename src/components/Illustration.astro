@@ -1,0 +1,54 @@
+---
+/**
+ * Line drawings used in place of photography wherever genuine photos have not
+ * yet been supplied. They are deliberately abstract: they evoke a market
+ * without pretending to show a specific property.
+ */
+interface Props { kind: 'skyline' | 'suburbs' | 'hills' | 'river' | 'coast' | 'arch' | 'plot'; class?: string; title?: string }
+const { kind, class: cls = '', title } = Astro.props;
+const art: Record<string, string> = {
+  skyline: `
+    <path d="M0 196h400"/>
+    <path d="M18 196v-62h22v62M46 196V96h26v100M78 196v-78h18v78M102 196V70h30v126M138 196v-52h20v52M164 196v-90h24v90"/>
+    <path d="M110 70l7-12 7 12M52 96v-8h14v8"/>
+    <path d="M214 196v-96M300 196v-96M214 104l-40 66M214 104l-24 66M214 104l28 66M214 104l52 66M300 104l-52 66M300 104l-28 66M300 104l24 66M300 104l44 66"/>
+    <path d="M160 170h240"/>
+    <path d="M20 214h60M110 214h90M240 214h70M340 214h40M60 230h80M190 230h60M290 230h60" stroke-dasharray="2 6"/>`,
+  suburbs: `
+    <path d="M0 200h400"/>
+    <path d="M30 200V90h70v110M120 200V60h80v140M220 200V110h60v90M300 200V80h70v120"/>
+    <path d="M40 106h50M40 124h50M40 142h50M40 160h50M40 178h50M130 80h60M130 100h60M130 120h60M130 140h60M130 160h60M130 180h60M230 128h40M230 148h40M230 168h40M310 98h50M310 118h50M310 138h50M310 158h50M310 178h50" stroke-dasharray="4 4"/>
+    <circle cx="108" cy="176" r="10"/><path d="M108 186v14"/><circle cx="290" cy="180" r="9"/><path d="M290 189v11"/>`,
+  hills: `
+    <path d="M0 200c40-40 70-70 110-70s60 40 100 40 70-80 120-80 50 50 70 60"/>
+    <path d="M0 214c50-20 90-36 140-36s90 30 140 30 80-26 120-26" opacity=".7"/>
+    <path d="M20 120h70M150 96h90M270 70h60" stroke-dasharray="3 7" opacity=".7"/>
+    <path d="M168 170v-20l18-14 18 14v20M180 170v-10h12v10"/>
+    <path d="M0 236h400" opacity=".5"/>`,
+  river: `
+    <path d="M0 160c50-50 90-80 140-80s70 50 110 50 80-60 150-60"/>
+    <path d="M60 236c40-20 20-40 70-50s110 10 150-10 60-20 120-16"/>
+    <path d="M110 236c30-14 30-30 70-36s100 10 140-6 50-14 80-12" opacity=".6"/>
+    <path d="M20 190h360" opacity=".4"/>
+    <path d="M40 200l18-14 18 14v14H40zM300 196l14-10 14 10v12h-28z"/>`,
+  coast: `
+    <path d="M0 176h400"/>
+    <path d="M0 196c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0 40 6 40 0" opacity=".8"/>
+    <path d="M0 216c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0 40 6 40 0" opacity=".5"/>
+    <path d="M70 176c4-40 8-70 2-100M72 76c-20 2-34 10-42 22M72 76c18-6 34-2 46 10M72 76c-6-16-20-24-34-26M72 76c10-14 24-18 38-16"/>
+    <path d="M300 176c-2-30 2-56 10-80M310 96c-16 0-28 8-34 18M310 96c14-6 28-2 38 8M310 96c-2-14-12-22-24-26"/>
+    <path d="M170 176v-26l30-20 30 20v26M190 176v-14h20v14"/>`,
+  arch: `
+    <path d="M60 300V130a100 100 0 0 1 200 0v170"/>
+    <path d="M84 300V134a76 76 0 0 1 152 0v166" opacity=".55"/>
+    <path d="M0 300h320"/>
+    <path d="M84 236c30-26 60-38 76-38s46 12 76 38" opacity=".7"/>
+    <path d="M106 262h108M124 280h72" stroke-dasharray="3 6" opacity=".7"/>`,
+  plot: `
+    <path d="M40 210 120 90h180l60 120z"/>
+    <path d="M80 150h250M100 120h220M160 90l-20 120M230 90l10 120" stroke-dasharray="4 5" opacity=".7"/>
+    <circle cx="60" cy="96" r="12"/><path d="M60 108v20"/><circle cx="350" cy="110" r="10"/><path d="M350 120v16"/>`,
+};
+const vb = kind === 'arch' ? '0 0 320 320' : '0 0 400 260';
+---
+<svg class={`illustration ${cls}`} viewBox={vb} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} preserveAspectRatio="xMidYMid meet" set:html={art[kind]} />

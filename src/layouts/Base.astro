@@ -1,0 +1,131 @@
+---
+// Self-hosted fonts (src/styles/fonts.css).
+import '../styles/fonts.css';
+import '../styles/global.css';
+import displayFont from '../fonts/cormorant-garamond-latin-wght-normal.woff2?url';
+import textFont from '../fonts/mulish-latin-wght-normal.woff2?url';
+import capsFont from '../fonts/cinzel-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import { organizationSchema, absolute } from '../lib/schema';
+import { whatsappLink } from '../lib/format';
+
+interface Props {
+  title: string;            // page-specific title; brand is appended
+  description: string;
+  canonical?: string;       // path, defaults to the current path
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  schema?: object[];
+  whatsappText?: string;    // pre-filled message for the sticky bar
+  bare?: boolean;           // presentation mode: no header/footer chrome
+  propertyRef?: string;     // attached to click-tracking events
+}
+const {
+  title, description, canonical, noindex = false, ogImage = '/brand/og-default.png',
+  ogType = 'website', schema = [], whatsappText = 'Hello Venara Estate, I would like to speak to an advisor.', bare = false, propertyRef,
+} = Astro.props;
+
+// Append the brand only when the result stays within ~70 characters.
+const fullTitle = title.includes('Venara') || `${title} | Venara Estate`.length > 70 ? title : `${title} | Venara Estate`;
+const canonicalUrl = absolute(canonical ?? Astro.url.pathname);
+const gtmId = import.meta.env.PUBLIC_GTM_ID || '';
+const isPreview = import.meta.env.PUBLIC_SHOW_DEMO === 'true';
+const jsonLd = [organizationSchema(), ...schema];
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
+  {(noindex || isPreview) && <meta name="robots" content="noindex, follow" />}
+  <meta name="theme-color" content="#142a20" />
+  <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={capsFont} as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/brand/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+
+  <meta property="og:site_name" content="Venara Estate" />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={absolute(ogImage)} />
+  <meta property="og:locale" content="en_IN" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd)} />
+  <script is:inline define:vars={{ gtmId }}>
+    window.dataLayer = window.dataLayer || [];
+    window.__VE_GTM__ = gtmId;
+  </script>
+</head>
+<body class={bare ? 'is-bare' : ''} data-property-ref={propertyRef}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {isPreview && (
+    <div class="preview-banner" role="note">Preview build. Listings marked “Demo listing” are examples only and are not for sale. This preview is not indexed by search engines.</div>
+  )}
+  {!bare && <Header />}
+  <main id="main"><slot /></main>
+  {!bare && <Footer />}
+
+  {!bare && (
+    <nav class="sticky-bar" aria-label="Quick contact">
+      <a href={`tel:${site.phoneE164}`} data-track="call_click" data-track-location="sticky_bar"><Icon name="phone" /><span>Call</span></a>
+      <a href={whatsappLink(site.whatsapp, whatsappText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="sticky_bar"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+      <a href="#enquire" class="sticky-bar__primary" data-enquire-link><Icon name="calendar" /><span>Enquire</span></a>
+    </nav>
+  )}
+
+  {gtmId && (
+    <div class="consent" role="dialog" aria-modal="false" aria-labelledby="consent-title" hidden>
+      <p id="consent-title" class="consent__title">Analytics cookies</p>
+      <p>We would like to measure how visitors use this site so we can improve it. Nothing is loaded until you choose. <a href="/cookie-policy/">Read the cookie policy</a>.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" data-consent="granted">Allow analytics</button>
+        <button type="button" class="btn btn--ghost" data-consent="denied">Essential only</button>
+      </div>
+    </div>
+  )}
+
+  <script>
+    import { initSite } from '../lib/client/site';
+    initSite();
+  </script>
+</body>
+</html>
+
+<style>
+  .preview-banner { background: var(--charcoal); color: var(--ivory); font-size: 0.82rem; padding: 0.55rem var(--gutter); text-align: center; }
+  .sticky-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: 1fr 1fr 1.3fr;
+    background: var(--ivory); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sticky-bar a { display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 3.5rem; font-weight: 600; font-size: 0.92rem; text-decoration: none; color: var(--forest-deep); }
+  .sticky-bar a + a { border-left: 1px solid var(--line); }
+  .sticky-bar :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .sticky-bar__primary { background: var(--forest); color: var(--ivory) !important; }
+  .sticky-bar { border-top: 2px solid var(--champagne); }
+  @media (min-width: 900px) { .sticky-bar { display: none; } }
+
+  .consent {
+    position: fixed; z-index: 60; left: var(--gutter); right: var(--gutter); bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    max-width: 30rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: var(--space-m); box-shadow: 0 12px 40px rgba(20, 42, 32, 0.18); font-size: var(--step--1);
+  }
+  @media (min-width: 900px) { .consent { bottom: var(--gutter); } }
+  .consent__title { font-family: var(--font-display); font-size: var(--step-1); color: var(--forest-deep); margin-bottom: 0.3rem; }
+</style>
